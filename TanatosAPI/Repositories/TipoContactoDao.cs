@@ -23,7 +23,7 @@ namespace TanatosAPI.Repositories {
 					retorno = new TipoContacto {
 						Id = reader.GetInt64(reader.GetOrdinal("ID")),
 						Nombre = reader.GetString(reader.GetOrdinal("NOMBRE")),
-						RegexValidacion = reader.GetString(reader.GetOrdinal("REGEX_VALIDACION")),
+						RegexValidacion = await reader.IsDBNullAsync(reader.GetOrdinal("REGEX_VALIDACION")) ? null : reader.GetString(reader.GetOrdinal("REGEX_VALIDACION")),
 						Vigencia = reader.GetBoolean(reader.GetOrdinal("VIGENCIA")),
 					};
 				}
@@ -51,7 +51,7 @@ namespace TanatosAPI.Repositories {
 					retorno.Add(new TipoContacto {
 						Id = reader.GetInt64(reader.GetOrdinal("ID")),
 						Nombre = reader.GetString(reader.GetOrdinal("NOMBRE")),
-						RegexValidacion = reader.GetString(reader.GetOrdinal("REGEX_VALIDACION")),
+						RegexValidacion = await reader.IsDBNullAsync(reader.GetOrdinal("REGEX_VALIDACION")) ? null : reader.GetString(reader.GetOrdinal("REGEX_VALIDACION")),
 						Vigencia = reader.GetBoolean(reader.GetOrdinal("VIGENCIA")),
 					});
 				}
