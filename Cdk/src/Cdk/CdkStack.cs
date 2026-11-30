@@ -234,6 +234,7 @@ namespace Cdk
 					RequireUppercase = true,
 					RequireDigits = true,
 					RequireSymbols = false,
+					TempPasswordValidity = Duration.Days(30)
 				},
 				DeletionProtection = true,
 				LambdaTriggers = new UserPoolTriggers {
