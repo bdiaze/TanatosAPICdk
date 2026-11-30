@@ -261,6 +261,8 @@ builder.Services.AddScoped<ITipoCuentaFinancieraBcp, TipoCuentaFinancieraBcp>();
 builder.Services.AddScoped<ICuentaFinancieraBcp, CuentaFinancieraBcp>();
 builder.Services.AddScoped<ICategoriaFinancieraBcp, CategoriaFinancieraBcp>();
 builder.Services.AddScoped<IMovimientoFinancieroBcp, MovimientoFinancieroBcp>();
+builder.Services.AddScoped<ITipoContactoBcp, TipoContactoBcp>();
+builder.Services.AddScoped<ITipoInteraccionBcp, TipoInteraccionBcp>();
 #endregion
 
 #region Singleton UseCases
@@ -294,6 +296,8 @@ builder.Services.AddScoped<TipoCuentaFinancieraUseCase>();
 builder.Services.AddScoped<CuentaFinancieraUseCase>();
 builder.Services.AddScoped<CategoriaFinancieraUseCase>();
 builder.Services.AddScoped<MovimientoFinancieroUseCase>();
+builder.Services.AddScoped<TipoContactoUseCase>();
+builder.Services.AddScoped<TipoInteraccionUseCase>();
 #endregion
 
 string cognitoRegion;
@@ -433,6 +437,8 @@ app.MapTipoCuentaFinancieraEndpoints();
 app.MapCuentaFinancieraEndpoints();
 app.MapCategoriaFinancieraEndpoints();
 app.MapMovimientoFinancieroEndpoints();
+app.MapTipoContactoEndpoints();
+app.MapTipoInteraccionEndpoints();
 
 await app.RunAsync();
 
