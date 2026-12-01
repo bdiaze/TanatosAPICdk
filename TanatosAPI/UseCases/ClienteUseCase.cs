@@ -71,8 +71,16 @@ namespace TanatosAPI.UseCases {
 					_ = await clienteBcp.Obtener(idClientePadre.Value, validarVigencia: true, validarSub: sub, validarIdNegocio: idNegocio, transaction: transaction!.NpgsqlTransaction());
 				}
 
-				Cliente nuevo = await clienteBcp.Crear(sub, idNegocio, tipoPersona, tipoCliente, rut, nombre, idClientePadre, observacion, transaction!.NpgsqlTransaction());
+				// Se valida que no exista otro cliente con el mismo nombre ni RUT...
+				List<Cliente> clientesExistentes = await clienteBcp.ObtenerConPaginacion(sub, idNegocio, tipoCliente, idClientePadre, vigencia: true, primerId: null, cantidad: null, busqueda: null, transaction: transaction!.NpgsqlTransaction());
+				if (clientesExistentes.Any(c => c.Nombre.Equals(nombre, StringComparison.InvariantCultureIgnoreCase))) {
+					throw new ErrorValidacion(TipoErrorValidacion.YaExiste, "Ya existe un cliente con el mismo nombre.");
+				}
+				if (rut != null && clientesExistentes.Any(c => c.Rut != null && c.Rut.Equals(rut, StringComparison.InvariantCultureIgnoreCase))) {
+					throw new ErrorValidacion(TipoErrorValidacion.YaExiste, "Ya existe un cliente con el mismo RUT.");
+				}
 
+				Cliente nuevo = await clienteBcp.Crear(sub, idNegocio, tipoPersona, tipoCliente, rut, nombre, idClientePadre, observacion, transaction!.NpgsqlTransaction());
 
 				if (ownsTransaction) {
 					await transaction!.CommitAsync();
@@ -118,7 +126,16 @@ namespace TanatosAPI.UseCases {
 
 				// Se valida que el negocio pertenezca al usuario y este vigente...
 				_ = (await negocioBcp.Obtener(idNegocio, validarVigencia: true, validarSub: sub, transaction: transaction!.NpgsqlTransaction()))!;
-				
+
+				// Se valida que no exista otro cliente con el mismo nombre ni RUT...
+				List<Cliente> clientesExistentes = await clienteBcp.ObtenerConPaginacion(sub, idNegocio, cliente.TipoCliente, cliente.IdClientePadre, vigencia: true, primerId: null, cantidad: null, busqueda: null, transaction: transaction!.NpgsqlTransaction());
+				if (clientesExistentes.Any(c => c.Id != cliente.Id && c.Nombre.Equals(nombre, StringComparison.InvariantCultureIgnoreCase))) {
+					throw new ErrorValidacion(TipoErrorValidacion.YaExiste, "Ya existe un cliente con el mismo nombre.");
+				}
+				if (rut != null && clientesExistentes.Any(c => c.Id != cliente.Id && c.Rut != null && c.Rut.Equals(rut, StringComparison.InvariantCultureIgnoreCase))) {
+					throw new ErrorValidacion(TipoErrorValidacion.YaExiste, "Ya existe un cliente con el mismo RUT.");
+				}
+
 				if (cliente.TipoPersona != tipoPersona || cliente.Rut != rut || cliente.Nombre != nombre || cliente.Observacion != observacion) {
 					cliente.TipoPersona = tipoPersona;
 					cliente.Rut = rut;
