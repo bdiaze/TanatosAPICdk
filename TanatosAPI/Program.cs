@@ -215,6 +215,7 @@ builder.Services.AddScoped<ICategoriaFinancieraDao, CategoriaFinancieraDao>();
 builder.Services.AddScoped<IMovimientoFinancieroDao, MovimientoFinancieroDao>();
 builder.Services.AddScoped<ITipoContactoDao, TipoContactoDao>();
 builder.Services.AddScoped<ITipoInteraccionDao, TipoInteraccionDao>();
+builder.Services.AddScoped<IClienteDao, ClienteDao>();
 #endregion
 
 #region Singleton BCP
@@ -263,6 +264,7 @@ builder.Services.AddScoped<ICategoriaFinancieraBcp, CategoriaFinancieraBcp>();
 builder.Services.AddScoped<IMovimientoFinancieroBcp, MovimientoFinancieroBcp>();
 builder.Services.AddScoped<ITipoContactoBcp, TipoContactoBcp>();
 builder.Services.AddScoped<ITipoInteraccionBcp, TipoInteraccionBcp>();
+builder.Services.AddScoped<IClienteBcp, ClienteBcp>();
 #endregion
 
 #region Singleton UseCases
@@ -298,6 +300,7 @@ builder.Services.AddScoped<CategoriaFinancieraUseCase>();
 builder.Services.AddScoped<MovimientoFinancieroUseCase>();
 builder.Services.AddScoped<TipoContactoUseCase>();
 builder.Services.AddScoped<TipoInteraccionUseCase>();
+builder.Services.AddScoped<ClienteUseCase>();
 #endregion
 
 string cognitoRegion;
@@ -369,6 +372,8 @@ builder.Services.AddAuthorizationBuilder()
 	.AddPolicy("Documentos.Write.Self",		policy => policy.RequireScopeOrAnyRole("api/documentos.write.self"))
 	.AddPolicy("Finanzas.Read.Self",		policy => policy.RequireScopeOrAnyRole("api/finanzas.read.self"))
 	.AddPolicy("Finanzas.Write.Self",		policy => policy.RequireScopeOrAnyRole("api/finanzas.write.self"))
+	.AddPolicy("Clientes.Read.Self",		policy => policy.RequireScopeOrAnyRole("api/clientes.read.self"))
+	.AddPolicy("Clientes.Write.Self",		policy => policy.RequireScopeOrAnyRole("api/clientes.write.self"))
 	.AddPolicy("Templates.Read.Public",		policy => policy.RequireScopeOrAnyRole("api/templates.read.public"))
 	.AddPolicy("Sistema.Read.Public",		policy => policy.RequireScopeOrAnyRole("api/sistema.read.public"))
 	.AddPolicy("Perfil.Read.All",			policy => policy.RequireScopeOrAnyRole("api/perfil.read.all", "Admin"))
@@ -388,7 +393,9 @@ builder.Services.AddAuthorizationBuilder()
 	.AddPolicy("Documentos.Read.All",		policy => policy.RequireScopeOrAnyRole("api/documentos.read.all", "Admin"))
 	.AddPolicy("Documentos.Write.All",		policy => policy.RequireScopeOrAnyRole("api/documentos.write.all", "Admin"))
 	.AddPolicy("Finanzas.Read.All",			policy => policy.RequireScopeOrAnyRole("api/finanzas.read.all", "Admin"))
-	.AddPolicy("Finanzas.Write.All",		policy => policy.RequireScopeOrAnyRole("api/finanzas.write.all", "Admin"));
+	.AddPolicy("Finanzas.Write.All",		policy => policy.RequireScopeOrAnyRole("api/finanzas.write.all", "Admin"))
+	.AddPolicy("Clientes.Read.All",			policy => policy.RequireScopeOrAnyRole("api/clientes.read.all", "Admin"))
+	.AddPolicy("Clientes.Write.All",		policy => policy.RequireScopeOrAnyRole("api/clientes.write.all", "Admin"));
 
 
 
@@ -439,6 +446,7 @@ app.MapCategoriaFinancieraEndpoints();
 app.MapMovimientoFinancieroEndpoints();
 app.MapTipoContactoEndpoints();
 app.MapTipoInteraccionEndpoints();
+app.MapClienteEndpoints();
 
 await app.RunAsync();
 
