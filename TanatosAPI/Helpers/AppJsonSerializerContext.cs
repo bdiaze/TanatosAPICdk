@@ -7,6 +7,7 @@ using TanatosAPI.Entities.Models;
 using TanatosAPI.Entities.Others.Auth;
 using TanatosAPI.Entities.Others.Cargo;
 using TanatosAPI.Entities.Others.CategoriaFinanciera;
+using TanatosAPI.Entities.Others.Cliente;
 using TanatosAPI.Entities.Others.CuentaFinanciera;
 using TanatosAPI.Entities.Others.DestinatarioNotificacion;
 using TanatosAPI.Entities.Others.DocumentoAdjunto;
@@ -27,7 +28,9 @@ using TanatosAPI.Entities.Others.Plan;
 using TanatosAPI.Entities.Others.PreguntaFrecuente;
 using TanatosAPI.Entities.Others.ProcesoAutomatico;
 using TanatosAPI.Entities.Others.Suscripcion;
+using TanatosAPI.Entities.Others.TipoContacto;
 using TanatosAPI.Entities.Others.TipoCuentaFinanciera;
+using TanatosAPI.Entities.Others.TipoInteraccion;
 using TanatosAPI.Entities.Others.TipoPeriodicidad;
 using TanatosAPI.Entities.Others.TipoProcesoAutomatico;
 using TanatosAPI.Entities.Others.VideoTutorial;
@@ -204,6 +207,16 @@ namespace TanatosAPI.Helpers {
 	[JsonSerializable(typeof(List<IngresosGastosPorPeriodo>))]
 	[JsonSerializable(typeof(List<IngresosGastosPorCategoria>))]
 	[JsonSerializable(typeof(EntPerfilCrearUsuario))]
+	[JsonSerializable(typeof(TipoContacto))]
+	[JsonSerializable(typeof(List<TipoContacto>))]
+	[JsonSerializable(typeof(List<SalTipoContacto>))]
+	[JsonSerializable(typeof(TipoInteraccion))]
+	[JsonSerializable(typeof(List<TipoInteraccion>))]
+	[JsonSerializable(typeof(List<SalTipoInteraccion>))]
+	[JsonSerializable(typeof(SalClienteObtenerPorPaginacion))]
+	[JsonSerializable(typeof(SalCliente))]
+	[JsonSerializable(typeof(EntClienteCrear))]
+	[JsonSerializable(typeof(EntClienteActualizar))]
 	internal partial class AppJsonSerializerContext : JsonSerializerContext {
     }
 }

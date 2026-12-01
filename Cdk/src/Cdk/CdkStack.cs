@@ -343,6 +343,15 @@ namespace Cdk
 				ScopeName = "finanzas.write.self",
 				ScopeDescription = "Acceso de escritura a las finanzas del usuario"
 			});
+
+			ResourceServerScope scopeClientesReadSelf = new(new ResourceServerScopeProps {
+				ScopeName = "clientes.read.self",
+				ScopeDescription = "Acceso de lectura a los clientes del usuario"
+			});
+			ResourceServerScope scopeClientesWriteSelf = new(new ResourceServerScopeProps {
+				ScopeName = "clientes.write.self",
+				ScopeDescription = "Acceso de escritura a los clientes del usuario"
+			});
 			#endregion
 
 			#region Public Scopes
@@ -438,6 +447,15 @@ namespace Cdk
 				ScopeName = "finanzas.write.all",
 				ScopeDescription = "Acceso de escritura a todas las finanzas"
 			});
+
+			ResourceServerScope scopeClientesReadAll = new(new ResourceServerScopeProps {
+				ScopeName = "clientes.read.all",
+				ScopeDescription = "Acceso de lectura a todos los clientes"
+			});
+			ResourceServerScope scopeClientesWriteAll = new(new ResourceServerScopeProps {
+				ScopeName = "clientes.write.all",
+				ScopeDescription = "Acceso de escritura a todos los clientes"
+			});
 			#endregion
 
 
@@ -458,6 +476,8 @@ namespace Cdk
 					scopeDocumentosWriteSelf,
 					scopeFinanzasReadSelf,
 					scopeFinanzasWriteSelf,
+					scopeClientesReadSelf,
+					scopeClientesWriteSelf,
                     scopeTemplatesReadPublic,
                     scopeSistemaReadPublic,
 					scopePerfilReadAll,
@@ -478,6 +498,8 @@ namespace Cdk
 					scopeDocumentosWriteAll,
 					scopeFinanzasReadAll,
 					scopeFinanzasWriteAll,
+					scopeClientesReadAll,
+					scopeClientesWriteAll,
 				]
 			});
 
@@ -513,6 +535,8 @@ namespace Cdk
 						OAuthScope.ResourceServer(resourceServer, scopeDocumentosWriteSelf),
 						OAuthScope.ResourceServer(resourceServer, scopeFinanzasReadSelf),
 						OAuthScope.ResourceServer(resourceServer, scopeFinanzasWriteSelf),
+						OAuthScope.ResourceServer(resourceServer, scopeClientesReadSelf),
+						OAuthScope.ResourceServer(resourceServer, scopeClientesWriteSelf),
 						OAuthScope.ResourceServer(resourceServer, scopeTemplatesReadPublic),
 						OAuthScope.ResourceServer(resourceServer, scopeSistemaReadPublic),
 					]
