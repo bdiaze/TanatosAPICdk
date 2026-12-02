@@ -18,6 +18,7 @@ using TanatosAPI.Entities.Others.Flow;
 using TanatosAPI.Entities.Others.Google;
 using TanatosAPI.Entities.Others.Hermes;
 using TanatosAPI.Entities.Others.InscripcionTemplate;
+using TanatosAPI.Entities.Others.Interaccion;
 using TanatosAPI.Entities.Others.Kairos;
 using TanatosAPI.Entities.Others.Mensaje;
 using TanatosAPI.Entities.Others.ModeloCanvas;
@@ -222,6 +223,10 @@ namespace TanatosAPI.Helpers {
 	[JsonSerializable(typeof(List<SalContacto>))]
 	[JsonSerializable(typeof(EntContactoCrear))]
 	[JsonSerializable(typeof(EntContactoActualizar))]
+	[JsonSerializable(typeof(SalInteraccion))]
+	[JsonSerializable(typeof(List<SalInteraccion>))]
+	[JsonSerializable(typeof(EntInteraccionCrear))]
+	[JsonSerializable(typeof(EntInteraccionActualizar))]
 	internal partial class AppJsonSerializerContext : JsonSerializerContext {
     }
 }
