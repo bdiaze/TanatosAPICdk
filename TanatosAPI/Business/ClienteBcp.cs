@@ -21,16 +21,21 @@ namespace TanatosAPI.Business {
 			return item.IdNegocio == idNegocio;
 		}
 
+		public bool PerteneceClientePadre(Cliente item, long idClientePadre) {
+			return item.IdClientePadre == idClientePadre;
+		}
+
 		public List<Cliente> FiltrarVigentes(List<Cliente> items) {
 			return [.. items.Where(c => EstaVigente(c))];
 		}
 
-		public async Task<Cliente?> Obtener(long id, bool filtrarVigente = false, bool validarVigencia = false, string? validarSub = null, long? validarIdNegocio = null, NpgsqlTransaction? transaction = null) {
+		public async Task<Cliente?> Obtener(long id, bool filtrarVigente = false, bool validarVigencia = false, string? validarSub = null, long? validarIdNegocio = null, long? validarIdClientePadre = null, NpgsqlTransaction? transaction = null) {
 			Cliente? item = (await clienteDao.Obtener([id], transaction)).FirstOrDefault();
 			if (validarVigencia && !EstaVigente(item)) throw new ErrorValidacion(TipoErrorValidacion.NoVigente, "El cliente no existe o no está vigente", "El cliente es inválido.");
 			if (item != null) {
 				if (validarSub != null && !Pertenece(item, validarSub)) throw new ErrorValidacion(TipoErrorValidacion.NoPertenece, "El cliente no pertenece al usuario", "El cliente es inválido.");
 				if (validarIdNegocio != null && !PerteneceNegocio(item, validarIdNegocio.Value)) throw new ErrorValidacion(TipoErrorValidacion.NoPertenece, "El cliente no pertenece al negocio", "El cliente es inválido.");
+				if (validarIdClientePadre != null && !PerteneceClientePadre(item, validarIdClientePadre.Value)) throw new ErrorValidacion(TipoErrorValidacion.NoPertenece, "El cliente no pertenece al cliente padre", "El cliente es inválido.");
 			}
 
 			// Se aplican los filtros...
