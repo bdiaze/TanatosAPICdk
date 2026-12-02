@@ -216,6 +216,7 @@ builder.Services.AddScoped<IMovimientoFinancieroDao, MovimientoFinancieroDao>();
 builder.Services.AddScoped<ITipoContactoDao, TipoContactoDao>();
 builder.Services.AddScoped<ITipoInteraccionDao, TipoInteraccionDao>();
 builder.Services.AddScoped<IClienteDao, ClienteDao>();
+builder.Services.AddScoped<IContactoDao, ContactoDao>();
 #endregion
 
 #region Singleton BCP
@@ -265,6 +266,7 @@ builder.Services.AddScoped<IMovimientoFinancieroBcp, MovimientoFinancieroBcp>();
 builder.Services.AddScoped<ITipoContactoBcp, TipoContactoBcp>();
 builder.Services.AddScoped<ITipoInteraccionBcp, TipoInteraccionBcp>();
 builder.Services.AddScoped<IClienteBcp, ClienteBcp>();
+builder.Services.AddScoped<IContactoBcp, ContactoBcp>();
 #endregion
 
 #region Singleton UseCases
@@ -301,6 +303,7 @@ builder.Services.AddScoped<MovimientoFinancieroUseCase>();
 builder.Services.AddScoped<TipoContactoUseCase>();
 builder.Services.AddScoped<TipoInteraccionUseCase>();
 builder.Services.AddScoped<ClienteUseCase>();
+builder.Services.AddScoped<ContactoUseCase>();
 #endregion
 
 string cognitoRegion;
@@ -447,6 +450,7 @@ app.MapMovimientoFinancieroEndpoints();
 app.MapTipoContactoEndpoints();
 app.MapTipoInteraccionEndpoints();
 app.MapClienteEndpoints();
+app.MapContactoEndpoints();
 
 await app.RunAsync();
 

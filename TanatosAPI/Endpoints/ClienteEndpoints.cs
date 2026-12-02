@@ -20,7 +20,7 @@ namespace TanatosAPI.Endpoints {
 		}
 
 		private static void MapObtenerVigentes(this IEndpointRouteBuilder routes) {
-			routes.MapGet("/Vigentes/{idNegocio}", async (long idNegocio, [FromQuery] long? primerId, [FromQuery] string? busqueda, IHostEnvironment environment, ClaimsPrincipal user, ClienteUseCase clienteUseCase) => {
+			routes.MapGet("/{idNegocio}", async (long idNegocio, [FromQuery] long? primerId, [FromQuery] string? busqueda, IHostEnvironment environment, ClaimsPrincipal user, ClienteUseCase clienteUseCase) => {
 				Stopwatch stopwatch = Stopwatch.StartNew();
 
 				try {
@@ -59,7 +59,7 @@ namespace TanatosAPI.Endpoints {
 		}
 
 		private static void MapObtenerVigentesPorCliente(this IEndpointRouteBuilder routes) {
-			routes.MapGet("/Vigentes/{idNegocio}/{idClientePadre}", async (long idNegocio, long idClientePadre, [FromQuery] long? primerId, [FromQuery] string? busqueda, IHostEnvironment environment, ClaimsPrincipal user, ClienteUseCase clienteUseCase) => {
+			routes.MapGet("/{idNegocio}/{idClientePadre}", async (long idNegocio, long idClientePadre, [FromQuery] long? primerId, [FromQuery] string? busqueda, IHostEnvironment environment, ClaimsPrincipal user, ClienteUseCase clienteUseCase) => {
 				Stopwatch stopwatch = Stopwatch.StartNew();
 
 				try {

@@ -8,6 +8,7 @@ using TanatosAPI.Entities.Others.Auth;
 using TanatosAPI.Entities.Others.Cargo;
 using TanatosAPI.Entities.Others.CategoriaFinanciera;
 using TanatosAPI.Entities.Others.Cliente;
+using TanatosAPI.Entities.Others.Contacto;
 using TanatosAPI.Entities.Others.CuentaFinanciera;
 using TanatosAPI.Entities.Others.DestinatarioNotificacion;
 using TanatosAPI.Entities.Others.DocumentoAdjunto;
@@ -217,6 +218,10 @@ namespace TanatosAPI.Helpers {
 	[JsonSerializable(typeof(SalCliente))]
 	[JsonSerializable(typeof(EntClienteCrear))]
 	[JsonSerializable(typeof(EntClienteActualizar))]
+	[JsonSerializable(typeof(SalContacto))]
+	[JsonSerializable(typeof(List<SalContacto>))]
+	[JsonSerializable(typeof(EntContactoCrear))]
+	[JsonSerializable(typeof(EntContactoActualizar))]
 	internal partial class AppJsonSerializerContext : JsonSerializerContext {
     }
 }
