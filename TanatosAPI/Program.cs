@@ -218,6 +218,7 @@ builder.Services.AddScoped<ITipoInteraccionDao, TipoInteraccionDao>();
 builder.Services.AddScoped<IClienteDao, ClienteDao>();
 builder.Services.AddScoped<IContactoDao, ContactoDao>();
 builder.Services.AddScoped<IInteraccionDao, InteraccionDao>();
+builder.Services.AddScoped<ITareaDao, TareaDao>();
 #endregion
 
 #region Singleton BCP
@@ -269,6 +270,7 @@ builder.Services.AddScoped<ITipoInteraccionBcp, TipoInteraccionBcp>();
 builder.Services.AddScoped<IClienteBcp, ClienteBcp>();
 builder.Services.AddScoped<IContactoBcp, ContactoBcp>();
 builder.Services.AddScoped<IInteraccionBcp, InteraccionBcp>();
+builder.Services.AddScoped<ITareaBcp, TareaBcp>();
 #endregion
 
 #region Singleton UseCases
