@@ -10,7 +10,7 @@ using TanatosAPI.Interfaces.Business;
 using TanatosAPI.Interfaces.Helpers;
 
 namespace TanatosAPI.UseCases {
-	public class ClienteUseCase(IDatabaseConnectionHelper connectionHelper, IClienteBcp clienteBcp, INegocioBcp negocioBcp) {
+	public class ClienteUseCase(IDatabaseConnectionHelper connectionHelper, IClienteBcp clienteBcp, INegocioBcp negocioBcp, IContactoBcp contactoBcp, ITipoContactoBcp tipoContactoBcp) {
 		public async Task<(List<Cliente> items, long? siguienteId)> ObtenerConPaginacion(string sub, long idNegocio, short tipoCliente, long? idClientePadre = null, long? primerId = null, string? busqueda = null) {
 			// Se valida que el negocio este vigente y pertenezca al usuario...
 			_ = await negocioBcp.Obtener(idNegocio, validarVigencia: true, validarSub: sub);
@@ -24,6 +24,17 @@ namespace TanatosAPI.UseCases {
 				siguiente = items[^1].Id;
 				items.RemoveAt(items.Count - 1);
 			}
+
+			if (items.Count > 0) {
+                List<Contacto> contactos = await contactoBcp.ObtenerPorCliente([.. items.Select(c => c.Id)], filtrarVigente: true);
+				if (contactos.Count > 0) {
+					Dictionary<long, TipoContacto> tiposContacto = (await tipoContactoBcp.ObtenerTodos()).ToDictionary(t => t.Id, t => t);
+					contactos.ForEach(c => c.TipoContacto = tiposContacto.GetValueOrDefault(c.IdTipoContacto));
+				}
+
+                ILookup<long, Contacto> contactosPorCliente = contactos.ToLookup(c => c.IdCliente);
+                items.ForEach(c => c.Contactos = [.. contactosPorCliente[c.Id]]);
+            }
 
 			return (items, siguiente);
 		}
@@ -81,6 +92,7 @@ namespace TanatosAPI.UseCases {
 				}
 
 				Cliente nuevo = await clienteBcp.Crear(sub, idNegocio, tipoPersona, tipoCliente, rut, nombre, idClientePadre, observacion, transaction!.NpgsqlTransaction());
+				nuevo.Contactos = [];
 
 				if (ownsTransaction) {
 					await transaction!.CommitAsync();
@@ -136,7 +148,7 @@ namespace TanatosAPI.UseCases {
 					throw new ErrorValidacion(TipoErrorValidacion.YaExiste, "Ya existe un cliente con el mismo RUT.");
 				}
 
-				if (cliente.TipoPersona != tipoPersona || cliente.Rut != rut || cliente.Nombre != nombre || cliente.Observacion != observacion) {
+                if (cliente.TipoPersona != tipoPersona || cliente.Rut != rut || cliente.Nombre != nombre || cliente.Observacion != observacion) {
 					cliente.TipoPersona = tipoPersona;
 					cliente.Rut = rut;
 					cliente.Nombre = nombre;
@@ -145,7 +157,15 @@ namespace TanatosAPI.UseCases {
 					await clienteBcp.Actualizar(cliente, transaction!.NpgsqlTransaction());
 				}
 
-				if (ownsTransaction) {
+                // Se obtienen los contactos del cliente para retorno...
+                List<Contacto> contactos = await contactoBcp.ObtenerPorCliente([idCliente], filtrarVigente: true);
+                if (contactos.Count > 0) {
+                    Dictionary<long, TipoContacto> tiposContacto = (await tipoContactoBcp.ObtenerTodos()).ToDictionary(t => t.Id, t => t);
+                    contactos.ForEach(c => c.TipoContacto = tiposContacto.GetValueOrDefault(c.IdTipoContacto));
+                }
+				cliente.Contactos = contactos;
+
+                if (ownsTransaction) {
 					await transaction!.CommitAsync();
 				}
 

@@ -13,7 +13,7 @@ namespace TanatosAPI.UseCases {
 			// Se valida que el cliente pertenezca al usuario y este vigente...
 			_ = await clienteBcp.Obtener(idCliente, validarVigencia: true, validarSub: sub, validarIdNegocio: idNegocio);
 
-			List<Contacto> contactos = await contactoBcp.ObtenerPorCliente(idCliente, filtrarVigente: true);
+			List<Contacto> contactos = await contactoBcp.ObtenerPorCliente([idCliente], filtrarVigente: true);
 			
 			if (contactos.Count > 0) {
 				Dictionary<long, TipoContacto> tiposContactos = (await tipoContactoBcp.ObtenerTodos()).ToDictionary(tc => tc.Id, tc => tc);
@@ -50,7 +50,7 @@ namespace TanatosAPI.UseCases {
 				}
 
 				// Se valida que no exista otro contacto vigente del mismo tipo y valor para el cliente...
-				List<Contacto> contactosExistentes = await contactoBcp.ObtenerPorCliente(idCliente, filtrarVigente: true, transaction: transaction!.NpgsqlTransaction());
+				List<Contacto> contactosExistentes = await contactoBcp.ObtenerPorCliente([idCliente], filtrarVigente: true, transaction: transaction!.NpgsqlTransaction());
 				if (contactosExistentes.Any(c => c.IdTipoContacto == idTipoContacto && c.Valor == valor)) {
 					throw new ErrorValidacion(TipoErrorValidacion.YaExiste, "Ya existe un contacto vigente del mismo tipo y valor para el cliente", "El contacto ya existe.");
 				}
@@ -103,7 +103,7 @@ namespace TanatosAPI.UseCases {
 				}
 
 				// Se valida que no exista otro contacto vigente del mismo tipo y valor para el cliente...
-				List<Contacto> contactosExistentes = await contactoBcp.ObtenerPorCliente(idCliente, filtrarVigente: true, transaction: transaction!.NpgsqlTransaction());
+				List<Contacto> contactosExistentes = await contactoBcp.ObtenerPorCliente([idCliente], filtrarVigente: true, transaction: transaction!.NpgsqlTransaction());
 				if (contactosExistentes.Any(c => c.Id != idContacto && c.IdTipoContacto == idTipoContacto && c.Valor == valor)) {
 					throw new ErrorValidacion(TipoErrorValidacion.YaExiste, "Ya existe un contacto vigente del mismo tipo y valor para el cliente", "El contacto ya existe.");
 				}

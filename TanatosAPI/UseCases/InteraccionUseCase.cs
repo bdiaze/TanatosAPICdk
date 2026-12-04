@@ -33,10 +33,10 @@ namespace TanatosAPI.UseCases {
 				// Se obtienen los contactos relacionados con el cliente y sus subclientes...
 				Dictionary<long, Contacto> contactos = [];
 				if (interacciones.Any(i => i.IdContactoRelacionado != null)) {
-					contactos = (await contactoBcp.ObtenerPorCliente(idCliente, filtrarVigente: false)).ToDictionary(c => c.Id, c => c);
+					contactos = (await contactoBcp.ObtenerPorCliente([idCliente], filtrarVigente: false)).ToDictionary(c => c.Id, c => c);
 					
 					foreach (Cliente cliente in clientes.Values.ToList()) {
-						Dictionary<long, Contacto> contactosSubcliente = (await contactoBcp.ObtenerPorCliente(cliente.Id, filtrarVigente: false)).ToDictionary(c => c.Id, c => c);
+						Dictionary<long, Contacto> contactosSubcliente = (await contactoBcp.ObtenerPorCliente([cliente.Id], filtrarVigente: false)).ToDictionary(c => c.Id, c => c);
 						contactos = contactos.Union(contactosSubcliente).ToDictionary(k => k.Key, v => v.Value);	
 					}
 				}

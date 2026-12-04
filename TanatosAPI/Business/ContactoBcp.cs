@@ -32,8 +32,8 @@ namespace TanatosAPI.Business {
 			return item;
 		}
 
-		public async Task<List<Contacto>> ObtenerPorCliente(long idCliente, bool filtrarVigente = false, NpgsqlTransaction? transaction = null) {
-			List<Contacto> items = await contactoDao.ObtenerPorCliente([idCliente], transaction);
+		public async Task<List<Contacto>> ObtenerPorCliente(HashSet<long> idsClientes, bool filtrarVigente = false, NpgsqlTransaction? transaction = null) {
+			List<Contacto> items = await contactoDao.ObtenerPorCliente(idsClientes, transaction);
 			if (filtrarVigente) items = FiltrarVigentes(items);
 			return items;
 		}
