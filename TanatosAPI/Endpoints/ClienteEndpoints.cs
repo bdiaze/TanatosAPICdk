@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Security.Claims;
 using TanatosAPI.Entities.Models;
 using TanatosAPI.Entities.Others.Cliente;
+using TanatosAPI.Entities.Others.Contacto;
 using TanatosAPI.Exceptions;
 using TanatosAPI.Helpers;
 using TanatosAPI.UseCases;
@@ -20,7 +21,7 @@ namespace TanatosAPI.Endpoints {
 		}
 
 		private static void MapObtenerVigentes(this IEndpointRouteBuilder routes) {
-			routes.MapGet("/Vigentes/{idNegocio}", async (long idNegocio, [FromQuery] long? primerId, [FromQuery] string? busqueda, IHostEnvironment environment, ClaimsPrincipal user, ClienteUseCase clienteUseCase) => {
+			routes.MapGet("/{idNegocio}", async (long idNegocio, [FromQuery] long? primerId, [FromQuery] string? busqueda, IHostEnvironment environment, ClaimsPrincipal user, ClienteUseCase clienteUseCase) => {
 				Stopwatch stopwatch = Stopwatch.StartNew();
 
 				try {
@@ -34,8 +35,14 @@ namespace TanatosAPI.Endpoints {
 								TipoPersona = i.TipoPersona,
 								Rut = i.Rut,
 								Nombre = i.Nombre,
-								Observacion = i.Observacion
-							};
+								Observacion = i.Observacion,
+								Contactos = [.. i.Contactos?.Select(c => new SalContacto() {
+                                    Id = c.Id,
+                                    IdTipoContacto = c.TipoContacto?.Id,
+									NombreTipoContacto = c.TipoContacto?.Nombre,
+									Valor = c.Valor,
+                                }) ?? []]
+                            };
 						})],
 						SiguienteId = siguienteId
 					};
@@ -59,7 +66,7 @@ namespace TanatosAPI.Endpoints {
 		}
 
 		private static void MapObtenerVigentesPorCliente(this IEndpointRouteBuilder routes) {
-			routes.MapGet("/Vigentes/{idNegocio}/{idClientePadre}", async (long idNegocio, long idClientePadre, [FromQuery] long? primerId, [FromQuery] string? busqueda, IHostEnvironment environment, ClaimsPrincipal user, ClienteUseCase clienteUseCase) => {
+			routes.MapGet("/{idNegocio}/{idClientePadre}", async (long idNegocio, long idClientePadre, [FromQuery] long? primerId, [FromQuery] string? busqueda, IHostEnvironment environment, ClaimsPrincipal user, ClienteUseCase clienteUseCase) => {
 				Stopwatch stopwatch = Stopwatch.StartNew();
 
 				try {
@@ -73,8 +80,14 @@ namespace TanatosAPI.Endpoints {
 								TipoPersona = i.TipoPersona,
 								Rut = i.Rut,
 								Nombre = i.Nombre,
-								Observacion = i.Observacion
-							};
+								Observacion = i.Observacion,
+                                Contactos = [.. i.Contactos?.Select(c => new SalContacto() {
+                                    Id = c.Id,
+                                    IdTipoContacto = c.TipoContacto?.Id,
+                                    NombreTipoContacto = c.TipoContacto?.Nombre,
+                                    Valor = c.Valor,
+                                }) ?? []]
+                            };
 						})],
 						SiguienteId = siguienteId
 					};
@@ -120,8 +133,14 @@ namespace TanatosAPI.Endpoints {
 						TipoPersona = nuevo.TipoPersona,
 						Rut = nuevo.Rut,
 						Nombre = nuevo.Nombre,
-						Observacion = nuevo.Observacion
-					};
+						Observacion = nuevo.Observacion,
+                        Contactos = [.. nuevo.Contactos?.Select(c => new SalContacto() {
+							Id = c.Id,
+							IdTipoContacto = c.TipoContacto?.Id,
+							NombreTipoContacto = c.TipoContacto?.Nombre,
+							Valor = c.Valor,
+						}) ?? []]
+                    };
 
 					LambdaLogger.Log(
 						$"[POST] - [Cliente] - [Crear] - [{stopwatch.ElapsedMilliseconds} ms] - [{StatusCodes.Status200OK}] - " +
@@ -163,8 +182,14 @@ namespace TanatosAPI.Endpoints {
 						TipoPersona = existente.TipoPersona,
 						Rut = existente.Rut,
 						Nombre = existente.Nombre,
-						Observacion = existente.Observacion
-					};
+						Observacion = existente.Observacion,
+                        Contactos = [.. existente.Contactos?.Select(c => new SalContacto() {
+                            Id = c.Id,
+                            IdTipoContacto = c.TipoContacto?.Id,
+                            NombreTipoContacto = c.TipoContacto?.Nombre,
+                            Valor = c.Valor,
+                        }) ?? []]
+                    };
 
 					LambdaLogger.Log(
 						$"[PUT] - [Cliente] - [Actualizar] - [{stopwatch.ElapsedMilliseconds} ms] - [{StatusCodes.Status200OK}] - " +

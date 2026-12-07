@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.SignalR;
 using Npgsql;
+using NpgsqlTypes;
 using TanatosAPI.Entities.Models;
 using TanatosAPI.Interfaces.Helpers;
 using TanatosAPI.Interfaces.Repositories;
@@ -19,7 +20,7 @@ namespace TanatosAPI.Repositories {
 
 			try {
 				await using NpgsqlCommand command = new(query, connection, transaction);
-				command.Parameters.AddWithValue("IDS", ids);
+				command.Parameters.AddWithValue("IDS", ids.ToArray());
 
 				await using NpgsqlDataReader reader = await command.ExecuteReaderAsync();
 
@@ -74,16 +75,17 @@ namespace TanatosAPI.Repositories {
 
 			try {
 				await using NpgsqlCommand command = new(query, connection, transaction);
-				command.Parameters.AddWithValue("SUB", sub);
-				command.Parameters.AddWithValue("IDNEGOCIO", idNegocio);
-				command.Parameters.AddWithValue("TIPOCLIENTE", tipoCliente);
-				command.Parameters.AddWithValue("IDCLIENTEPADRE", (object?)idClientePadre ?? DBNull.Value);
-				command.Parameters.AddWithValue("VIGENCIA", (object?)vigencia ?? DBNull.Value);
+				command.Parameters.AddWithValue("SUB", NpgsqlDbType.Text, sub);
+				command.Parameters.AddWithValue("IDNEGOCIO", NpgsqlDbType.Bigint, idNegocio);
+				command.Parameters.AddWithValue("TIPOCLIENTE", NpgsqlDbType.Smallint, tipoCliente);
+				command.Parameters.AddWithValue("IDCLIENTEPADRE", NpgsqlDbType.Bigint, (object?)idClientePadre ?? DBNull.Value);
+				command.Parameters.AddWithValue("VIGENCIA", NpgsqlDbType.Boolean, (object?)vigencia ?? DBNull.Value);
+				command.Parameters.AddWithValue("BUSQUEDA", NpgsqlDbType.Text, (object?)busqueda ?? DBNull.Value);
 				if (primerId != null) {
-					command.Parameters.AddWithValue("PRIMERID", primerId.Value);
+					command.Parameters.AddWithValue("PRIMERID", NpgsqlDbType.Bigint, primerId.Value);
 				}
 				if (cantidad != null)
-					command.Parameters.AddWithValue("CANTIDAD", cantidad);
+					command.Parameters.AddWithValue("CANTIDAD", NpgsqlDbType.Integer, cantidad);
 
 				await using NpgsqlDataReader reader = await command.ExecuteReaderAsync();
 

@@ -8,6 +8,7 @@ using TanatosAPI.Entities.Others.Auth;
 using TanatosAPI.Entities.Others.Cargo;
 using TanatosAPI.Entities.Others.CategoriaFinanciera;
 using TanatosAPI.Entities.Others.Cliente;
+using TanatosAPI.Entities.Others.Contacto;
 using TanatosAPI.Entities.Others.CuentaFinanciera;
 using TanatosAPI.Entities.Others.DestinatarioNotificacion;
 using TanatosAPI.Entities.Others.DocumentoAdjunto;
@@ -17,6 +18,7 @@ using TanatosAPI.Entities.Others.Flow;
 using TanatosAPI.Entities.Others.Google;
 using TanatosAPI.Entities.Others.Hermes;
 using TanatosAPI.Entities.Others.InscripcionTemplate;
+using TanatosAPI.Entities.Others.Interaccion;
 using TanatosAPI.Entities.Others.Kairos;
 using TanatosAPI.Entities.Others.Mensaje;
 using TanatosAPI.Entities.Others.ModeloCanvas;
@@ -28,6 +30,7 @@ using TanatosAPI.Entities.Others.Plan;
 using TanatosAPI.Entities.Others.PreguntaFrecuente;
 using TanatosAPI.Entities.Others.ProcesoAutomatico;
 using TanatosAPI.Entities.Others.Suscripcion;
+using TanatosAPI.Entities.Others.Tarea;
 using TanatosAPI.Entities.Others.TipoContacto;
 using TanatosAPI.Entities.Others.TipoCuentaFinanciera;
 using TanatosAPI.Entities.Others.TipoInteraccion;
@@ -217,6 +220,18 @@ namespace TanatosAPI.Helpers {
 	[JsonSerializable(typeof(SalCliente))]
 	[JsonSerializable(typeof(EntClienteCrear))]
 	[JsonSerializable(typeof(EntClienteActualizar))]
+	[JsonSerializable(typeof(SalContacto))]
+	[JsonSerializable(typeof(List<SalContacto>))]
+	[JsonSerializable(typeof(EntContactoCrear))]
+	[JsonSerializable(typeof(EntContactoActualizar))]
+	[JsonSerializable(typeof(SalInteraccion))]
+	[JsonSerializable(typeof(List<SalInteraccion>))]
+	[JsonSerializable(typeof(EntInteraccionCrear))]
+	[JsonSerializable(typeof(EntInteraccionActualizar))]
+	[JsonSerializable(typeof(SalTarea))]
+	[JsonSerializable(typeof(List<SalTarea>))]
+	[JsonSerializable(typeof(EntTareaCrear))]
+	[JsonSerializable(typeof(EntTareaActualizar))]
 	internal partial class AppJsonSerializerContext : JsonSerializerContext {
     }
 }

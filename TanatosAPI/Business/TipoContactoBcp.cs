@@ -1,4 +1,5 @@
 ﻿using Npgsql;
+using System.Text.RegularExpressions;
 using TanatosAPI.Entities.Models;
 using TanatosAPI.Exceptions;
 using TanatosAPI.Interfaces.Business;
@@ -13,6 +14,10 @@ namespace TanatosAPI.Business {
 
 		public List<TipoContacto> FiltrarVigentes(List<TipoContacto> items) {
 			return [.. items.Where(c => EstaVigente(c))];
+		}
+
+		public bool RegexInvalido(TipoContacto item, string valor) {
+			return !string.IsNullOrWhiteSpace(item.RegexValidacion) && !Regex.IsMatch(valor, item.RegexValidacion, RegexOptions.NonBacktracking);
 		}
 
 		public async Task<TipoContacto?> Obtener(long id, bool validarVigencia = false, NpgsqlTransaction? transaction = null) {
