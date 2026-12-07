@@ -309,6 +309,7 @@ builder.Services.AddScoped<TipoInteraccionUseCase>();
 builder.Services.AddScoped<ClienteUseCase>();
 builder.Services.AddScoped<ContactoUseCase>();
 builder.Services.AddScoped<InteraccionUseCase>();
+builder.Services.AddScoped<TareaUseCase>();
 #endregion
 
 string cognitoRegion;
@@ -457,6 +458,7 @@ app.MapTipoInteraccionEndpoints();
 app.MapClienteEndpoints();
 app.MapContactoEndpoints();
 app.MapInteraccionEndpoints();
+app.MapTareaEndpoints();
 
 await app.RunAsync();
 

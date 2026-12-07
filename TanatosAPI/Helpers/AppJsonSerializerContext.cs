@@ -30,6 +30,7 @@ using TanatosAPI.Entities.Others.Plan;
 using TanatosAPI.Entities.Others.PreguntaFrecuente;
 using TanatosAPI.Entities.Others.ProcesoAutomatico;
 using TanatosAPI.Entities.Others.Suscripcion;
+using TanatosAPI.Entities.Others.Tarea;
 using TanatosAPI.Entities.Others.TipoContacto;
 using TanatosAPI.Entities.Others.TipoCuentaFinanciera;
 using TanatosAPI.Entities.Others.TipoInteraccion;
@@ -227,6 +228,10 @@ namespace TanatosAPI.Helpers {
 	[JsonSerializable(typeof(List<SalInteraccion>))]
 	[JsonSerializable(typeof(EntInteraccionCrear))]
 	[JsonSerializable(typeof(EntInteraccionActualizar))]
+	[JsonSerializable(typeof(SalTarea))]
+	[JsonSerializable(typeof(List<SalTarea>))]
+	[JsonSerializable(typeof(EntTareaCrear))]
+	[JsonSerializable(typeof(EntTareaActualizar))]
 	internal partial class AppJsonSerializerContext : JsonSerializerContext {
     }
 }
