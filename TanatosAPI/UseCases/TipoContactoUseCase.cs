@@ -47,7 +47,7 @@ namespace TanatosAPI.UseCases {
 			}
 
 			TipoContacto existente = await tipoContactoBcp.Obtener(id) ?? throw new ErrorValidacion(TipoErrorValidacion.NoExiste, "No existe un tipo de contacto con ese ID.");
-			if (existente.Nombre != nombre || existente.Vigencia != vigencia) {
+			if (existente.Nombre != nombre || existente.RegexValidacion != regexValidacion || existente.Vigencia != vigencia) {
 				existente.Nombre = nombre;
 				existente.RegexValidacion = regexValidacion;
 				existente.Vigencia = vigencia;
