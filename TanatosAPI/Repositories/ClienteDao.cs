@@ -60,7 +60,10 @@ namespace TanatosAPI.Repositories {
 				"TIPO_CLIENTE = @TIPOCLIENTE AND " +
 				"ID_CLIENTE_PADRE IS NOT DISTINCT FROM @IDCLIENTEPADRE AND " +
 				"(VIGENCIA = @VIGENCIA OR @VIGENCIA IS NULL) AND " +
-				"(@BUSQUEDA IS NULL OR NOMBRE ILIKE '%' || @BUSQUEDA || '%' OR RUT ILIKE '%' || @BUSQUEDA || '%' OR OBSERVACION ILIKE '%' || @BUSQUEDA || '%') ";
+				"(@BUSQUEDA IS NULL OR " +
+				"NOMBRE ILIKE '%' || @BUSQUEDA || '%' OR " +
+				"RUT ILIKE '%' || REGEXP_REPLACE(UPPER(@BUSQUEDA), '[^0-9K]', '', 'g') || '%' OR " +
+				"OBSERVACION ILIKE '%' || @BUSQUEDA || '%') ";
 
 			if (primerId != null)
 				query += "AND ID >= @PRIMERID ";
