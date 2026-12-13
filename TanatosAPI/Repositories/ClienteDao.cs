@@ -62,7 +62,7 @@ namespace TanatosAPI.Repositories {
 				"(VIGENCIA = @VIGENCIA OR @VIGENCIA IS NULL) AND " +
 				"(@BUSQUEDA IS NULL OR " +
 				"NOMBRE ILIKE '%' || @BUSQUEDA || '%' OR " +
-				"RUT ILIKE '%' || REGEXP_REPLACE(UPPER(@BUSQUEDA), '[^0-9K]', '', 'g') || '%' OR " +
+				"RUT ILIKE '%' || REPLACE(REPLACE(@BUSQUEDA, '.', ''), '-', '') || '%' OR " +
 				"OBSERVACION ILIKE '%' || @BUSQUEDA || '%') ";
 
 			if (primerId != null)
