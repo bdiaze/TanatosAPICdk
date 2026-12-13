@@ -14,6 +14,7 @@ namespace TanatosAPI.Endpoints {
 		public static void MapClienteEndpoints(this IEndpointRouteBuilder routes) {
 			RouteGroupBuilder group = routes.MapGroup("/Cliente");
 			group.MapObtenerVigentes();
+			group.MapObtenerPorId();
 			group.MapObtenerVigentesPorCliente();
 			group.MapCrearEndpoint();
 			group.MapActualizarEndpoint();
@@ -65,8 +66,48 @@ namespace TanatosAPI.Endpoints {
 			}).RequireAuthorization("Clientes.Read.Self");
 		}
 
+		private static void MapObtenerPorId(this IEndpointRouteBuilder routes) {
+			routes.MapGet("/{idNegocio}/{idCliente}", async (long idNegocio, long idCliente, IHostEnvironment environment, ClaimsPrincipal user, ClienteUseCase clienteUseCase) => {
+				Stopwatch stopwatch = Stopwatch.StartNew();
+
+				try {
+					string sub = user.Identity?.Name ?? throw new InvalidOperationException(Constant.CONST_SIN_INFO_USUARIO);
+
+					Cliente cliente = await clienteUseCase.Obtener(sub, idNegocio, idCliente);
+					SalCliente retorno = new() {
+						Id = cliente.Id,
+						TipoPersona = cliente.TipoPersona,
+						Rut = cliente.Rut,
+						Nombre = cliente.Nombre,
+						Observacion = cliente.Observacion,
+						Contactos = [.. cliente.Contactos?.Select(c => new SalContacto() {
+							Id = c.Id,
+							IdTipoContacto = c.TipoContacto?.Id,
+							NombreTipoContacto = c.TipoContacto?.Nombre,
+							Valor = c.Valor,
+						}) ?? []]
+					};
+
+					LambdaLogger.Log(
+						$"[GET] - [Cliente] - [ObtenerPorId] - [{stopwatch.ElapsedMilliseconds} ms] - [{StatusCodes.Status200OK}] - " +
+						$"Obtención exitosa del cliente por ID: {idCliente}.");
+					return Results.Ok(retorno);
+				} catch (ErrorValidacion ex) {
+					LambdaLogger.Log(
+						$"[GET] - [Cliente] - [ObtenerPorId] - [{stopwatch.ElapsedMilliseconds} ms] - [{StatusCodes.Status400BadRequest}] - " +
+						$"Ocurrió un error de validación. {ex}");
+					return Results.BadRequest(ex.MensajeGenerico);
+				} catch (Exception ex) {
+					LambdaLogger.Log(
+						$"[GET] - [Cliente] - [ObtenerPorId] - [{stopwatch.ElapsedMilliseconds} ms] - [{StatusCodes.Status500InternalServerError}] - " +
+						$"Ocurrió un error al obtener el cliente por ID: {idCliente}. {ex}");
+					return Results.Problem($"Ocurrió un error al procesar su solicitud. {(!environment.IsProduction() ? ex : "")}");
+				}
+			}).RequireAuthorization("Clientes.Read.Self");
+		}
+
 		private static void MapObtenerVigentesPorCliente(this IEndpointRouteBuilder routes) {
-			routes.MapGet("/{idNegocio}/{idClientePadre}", async (long idNegocio, long idClientePadre, [FromQuery] long? primerId, [FromQuery] string? busqueda, IHostEnvironment environment, ClaimsPrincipal user, ClienteUseCase clienteUseCase) => {
+			routes.MapGet("/{idNegocio}/{idClientePadre}/ObtenerSubclientes", async (long idNegocio, long idClientePadre, [FromQuery] long? primerId, [FromQuery] string? busqueda, IHostEnvironment environment, ClaimsPrincipal user, ClienteUseCase clienteUseCase) => {
 				Stopwatch stopwatch = Stopwatch.StartNew();
 
 				try {

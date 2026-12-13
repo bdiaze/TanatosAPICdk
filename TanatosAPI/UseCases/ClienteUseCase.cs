@@ -1,8 +1,4 @@
-﻿using Microsoft.AspNetCore.SignalR;
-using System.Diagnostics.Eventing.Reader;
-using System.Text.RegularExpressions;
-using System.Transactions;
-using TanatosAPI.Business;
+﻿using System.Text.RegularExpressions;
 using TanatosAPI.Entities.Models;
 using TanatosAPI.Exceptions;
 using TanatosAPI.Helpers;
@@ -37,6 +33,20 @@ namespace TanatosAPI.UseCases {
             }
 
 			return (items, siguiente);
+		}
+
+		public async Task<Cliente> Obtener(string sub, long idNegocio, long idCliente) {
+			// Se valida que el negocio este vigente y pertenezca al usuario...
+			_ = await negocioBcp.Obtener(idNegocio, validarVigencia: true, validarSub: sub);
+
+			Cliente cliente = (await clienteBcp.Obtener(idCliente, validarVigencia: true, validarSub: sub, validarIdNegocio: idNegocio))!;
+			cliente.Contactos = await contactoBcp.ObtenerPorCliente([cliente.Id], filtrarVigente: true);
+			if (cliente.Contactos.Count > 0) {
+				Dictionary<long, TipoContacto> tiposContacto = (await tipoContactoBcp.ObtenerTodos()).ToDictionary(t => t.Id, t => t);
+				cliente.Contactos.ForEach(c => c.TipoContacto = tiposContacto.GetValueOrDefault(c.IdTipoContacto));
+			}
+
+			return cliente;
 		}
 
 		public async Task<Cliente> Crear(string sub, long idNegocio, short tipoPersona, short tipoCliente, string? rut, string nombre, long? idClientePadre, string? observacion, IDatabaseTransaction ? transaction = null) {
