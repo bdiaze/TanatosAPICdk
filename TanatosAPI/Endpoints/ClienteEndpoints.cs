@@ -42,6 +42,7 @@ namespace TanatosAPI.Endpoints {
                                     IdTipoContacto = c.TipoContacto?.Id,
 									NombreTipoContacto = c.TipoContacto?.Nombre,
 									Valor = c.Valor,
+									Principal = c.Principal,
                                 }) ?? []]
                             };
 						})],
@@ -85,6 +86,7 @@ namespace TanatosAPI.Endpoints {
 							IdTipoContacto = c.TipoContacto?.Id,
 							NombreTipoContacto = c.TipoContacto?.Nombre,
 							Valor = c.Valor,
+							Principal = c.Principal,
 						}) ?? []]
 					};
 
@@ -127,6 +129,7 @@ namespace TanatosAPI.Endpoints {
                                     IdTipoContacto = c.TipoContacto?.Id,
                                     NombreTipoContacto = c.TipoContacto?.Nombre,
                                     Valor = c.Valor,
+                                    Principal = c.Principal,
                                 }) ?? []]
                             };
 						})],
@@ -180,6 +183,7 @@ namespace TanatosAPI.Endpoints {
 							IdTipoContacto = c.TipoContacto?.Id,
 							NombreTipoContacto = c.TipoContacto?.Nombre,
 							Valor = c.Valor,
+							Principal = c.Principal,
 						}) ?? []]
                     };
 
@@ -229,6 +233,7 @@ namespace TanatosAPI.Endpoints {
                             IdTipoContacto = c.TipoContacto?.Id,
                             NombreTipoContacto = c.TipoContacto?.Nombre,
                             Valor = c.Valor,
+                            Principal = c.Principal,
                         }) ?? []]
                     };
 

@@ -17,7 +17,7 @@ namespace TanatosAPI.Design.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -375,6 +375,13 @@ namespace TanatosAPI.Design.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("id_tipo_contacto")
                         .HasComment("Identificador del tipo de contacto.");
+
+                    b.Property<bool>("Principal")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("principal")
+                        .HasComment("Identifica si es un contacto principal.");
 
                     b.Property<string>("Valor")
                         .IsRequired()

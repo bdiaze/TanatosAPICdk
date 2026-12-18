@@ -943,6 +943,7 @@ namespace TanatosAPI.Design.Contexts {
 				entity.Property(o => o.IdCliente).HasComment("Identificador del cliente al que pertenece el contacto.");
 				entity.Property(o => o.IdTipoContacto).HasComment("Identificador del tipo de contacto.");
 				entity.Property(o => o.Valor).HasComment("Valor del dato de contacto.");
+				entity.Property(o => o.Principal).HasComment("Identifica si es un contacto principal.").HasDefaultValue(false);
 				entity.Property(o => o.FechaCreacion).HasComment("Fecha en que se creó el contacto.");
 				entity.Property(o => o.FechaEliminacion).HasComment("Fecha en que se eliminó el contacto.");
 				entity.Property(o => o.Vigencia).HasComment("Vigencia del contacto.");
