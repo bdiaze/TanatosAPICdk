@@ -26,7 +26,7 @@ namespace TanatosAPI.UseCases {
 			return contactos;
 		}
 
-		public async Task<Contacto> Crear(string sub, long idNegocio, long idCliente, long idTipoContacto, string valor, IDatabaseTransaction? transaction = null) {
+		public async Task<Contacto> Crear(string sub, long idNegocio, long idCliente, long idTipoContacto, string valor, bool principal, IDatabaseTransaction? transaction = null) {
 			bool ownsTransaction = transaction == null;
 			IDatabaseConnection? connection = null;
 			try {
@@ -55,7 +55,7 @@ namespace TanatosAPI.UseCases {
 					throw new ErrorValidacion(TipoErrorValidacion.YaExiste, "Ya existe un contacto vigente del mismo tipo y valor para el cliente", "El contacto ya existe.");
 				}
 
-				Contacto nuevo = await contactoBcp.Crear(idCliente, idTipoContacto, valor, transaction!.NpgsqlTransaction());
+				Contacto nuevo = await contactoBcp.Crear(idCliente, idTipoContacto, valor, principal, transaction!.NpgsqlTransaction());
 				nuevo.TipoContacto = tipoContacto;
 
 				if (ownsTransaction) {
@@ -76,7 +76,7 @@ namespace TanatosAPI.UseCases {
 			}
 		}
 
-		public async Task<Contacto> Actualizar(string sub, long idNegocio, long idCliente, long idContacto, long idTipoContacto, string valor, IDatabaseTransaction? transaction = null) {
+		public async Task<Contacto> Actualizar(string sub, long idNegocio, long idCliente, long idContacto, long idTipoContacto, string valor, bool principal, IDatabaseTransaction? transaction = null) {
 			bool ownsTransaction = transaction == null;
 			IDatabaseConnection? connection = null;
 			try {
@@ -108,9 +108,10 @@ namespace TanatosAPI.UseCases {
 					throw new ErrorValidacion(TipoErrorValidacion.YaExiste, "Ya existe un contacto vigente del mismo tipo y valor para el cliente", "El contacto ya existe.");
 				}
 
-				if (existente.IdTipoContacto != idTipoContacto || existente.Valor != valor) {
+				if (existente.IdTipoContacto != idTipoContacto || existente.Valor != valor || existente.Principal != principal) {
 					existente.IdTipoContacto = idTipoContacto;
 					existente.Valor = valor;
+					existente.Principal = principal;
 
 					await contactoBcp.Actualizar(existente, transaction!.NpgsqlTransaction());
 				}

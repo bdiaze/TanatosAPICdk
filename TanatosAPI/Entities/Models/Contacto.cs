@@ -26,6 +26,10 @@ namespace TanatosAPI.Entities.Models {
 		public required string Valor { get; set; }
 
 		[Required]
+		[Column("principal")]
+		public required bool Principal { get; set; }
+
+		[Required]
 		[Column("fecha_creacion", TypeName = "timestamp with time zone")]
 		public required DateTime FechaCreacion { get; set; }
 

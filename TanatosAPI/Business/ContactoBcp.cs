@@ -38,12 +38,13 @@ namespace TanatosAPI.Business {
 			return items;
 		}
 
-		public async Task<Contacto> Crear(long idCliente, long idTipoContacto, string valor, NpgsqlTransaction? transaction = null) {
+		public async Task<Contacto> Crear(long idCliente, long idTipoContacto, string valor, bool principal, NpgsqlTransaction? transaction = null) {
 			Contacto nuevo = new() {
 				Id = 0,
 				IdCliente = idCliente,
 				IdTipoContacto = idTipoContacto,
 				Valor = valor,
+				Principal = principal,
 				FechaCreacion = dateTimeProvider.UtcNow,
 				FechaEliminacion = null,
 				Vigencia = true

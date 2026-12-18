@@ -32,6 +32,7 @@ namespace TanatosAPI.Endpoints {
 						IdTipoContacto = i.TipoContacto?.Id,
 						NombreTipoContacto = i.TipoContacto?.Nombre,
 						Valor = i.Valor,
+						Principal = i.Principal,
 					})];
 
 					LambdaLogger.Log(
@@ -64,14 +65,16 @@ namespace TanatosAPI.Endpoints {
 						idNegocio,
 						idCliente, 
 						entrada.IdTipoContacto,
-						entrada.Valor
+						entrada.Valor,
+						entrada.Principal
 					);
 
 					SalContacto retorno = new() {
 						Id = nuevo.Id,
 						IdTipoContacto = nuevo.TipoContacto?.Id,
 						NombreTipoContacto = nuevo.TipoContacto?.Nombre,
-						Valor = nuevo.Valor
+						Valor = nuevo.Valor,
+						Principal = nuevo.Principal
 					};
 
 					LambdaLogger.Log(
@@ -105,14 +108,16 @@ namespace TanatosAPI.Endpoints {
 						idCliente,
 						entrada.Id,
 						entrada.IdTipoContacto,
-						entrada.Valor
+						entrada.Valor,
+						entrada.Principal
 					);
 
 					SalContacto retorno = new() {
 						Id = existente.Id,
 						IdTipoContacto = existente.TipoContacto?.Id,
 						NombreTipoContacto = existente.TipoContacto?.Nombre,
-						Valor = existente.Valor
+						Valor = existente.Valor,
+						Principal = existente.Principal
 					};
 
 					LambdaLogger.Log(
