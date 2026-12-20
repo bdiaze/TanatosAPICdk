@@ -4,7 +4,7 @@ using TanatosAPI.Interfaces.Business;
 using TanatosAPI.Interfaces.Helpers;
 
 namespace TanatosAPI.UseCases {
-	public class InteraccionUseCase(IDatabaseConnectionHelper connectionHelper, IContactoBcp contactoBcp, IClienteBcp clienteBcp, INegocioBcp negocioBcp, IInteraccionBcp interaccionBcp, ITipoInteraccionBcp tipoInteraccionBcp) {
+	public class InteraccionUseCase(IDatabaseConnectionHelper connectionHelper, IContactoBcp contactoBcp, IClienteBcp clienteBcp, INegocioBcp negocioBcp, IInteraccionBcp interaccionBcp, ITipoInteraccionBcp tipoInteraccionBcp, ITipoContactoBcp tipoContactoBcp) {
 		public async Task<List<Interaccion>> ObtenerPorCliente(string sub, long idNegocio, long idCliente) {
 			// Se valida que el negocio pertenezca al usuario y este vigente...
 			_ = await negocioBcp.Obtener(idNegocio, validarVigencia: true, validarSub: sub);
@@ -38,6 +38,13 @@ namespace TanatosAPI.UseCases {
 					foreach (Cliente cliente in clientes.Values.ToList()) {
 						Dictionary<long, Contacto> contactosSubcliente = (await contactoBcp.ObtenerPorCliente([cliente.Id], filtrarVigente: false)).ToDictionary(c => c.Id, c => c);
 						contactos = contactos.Union(contactosSubcliente).ToDictionary(k => k.Key, v => v.Value);	
+					}
+				}
+
+				if (contactos.Count > 0) {
+					Dictionary<long, TipoContacto> tiposContactos = (await tipoContactoBcp.ObtenerTodos(filtrarVigentes: false)).ToDictionary(t => t.Id, t => t);
+					foreach (Contacto contacto in contactos.Values) {
+						contacto.TipoContacto = tiposContactos.GetValueOrDefault(contacto.IdTipoContacto);
 					}
 				}
 
@@ -84,6 +91,7 @@ namespace TanatosAPI.UseCases {
 				Contacto? contactoRelacionado = null;
 				if (idContactoRelacionado != null) {
 					contactoRelacionado = await contactoBcp.Obtener(idContactoRelacionado.Value, validarVigencia: true, validarIdCliente: idClienteRelacionado ?? idCliente, transaction: transaction!.NpgsqlTransaction());
+					contactoRelacionado?.TipoContacto = await tipoContactoBcp.Obtener(contactoRelacionado.IdTipoContacto, validarVigencia: false, transaction: transaction!.NpgsqlTransaction());
 				}
 
 				// Se valida que el tipo de interacción este vigente...
@@ -146,6 +154,7 @@ namespace TanatosAPI.UseCases {
 				Contacto? contactoRelacionado = null;
 				if (idContactoRelacionado != null) {
 					contactoRelacionado = await contactoBcp.Obtener(idContactoRelacionado.Value, validarVigencia: idContactoRelacionado != existente.IdContactoRelacionado, validarIdCliente: idClienteRelacionado ?? idCliente, transaction: transaction!.NpgsqlTransaction());
+					contactoRelacionado?.TipoContacto = await tipoContactoBcp.Obtener(contactoRelacionado.IdTipoContacto, validarVigencia: false, transaction: transaction!.NpgsqlTransaction());
 				}
 
 				// Se valida que el tipo de interacción este vigente...
