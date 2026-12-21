@@ -8,6 +8,9 @@ using TanatosAPI.Interfaces.Helpers;
 namespace TanatosAPI.UseCases {
 	public class ClienteUseCase(IDatabaseConnectionHelper connectionHelper, IClienteBcp clienteBcp, INegocioBcp negocioBcp, IContactoBcp contactoBcp, ITipoContactoBcp tipoContactoBcp) {
 		public async Task<(List<Cliente> items, long? siguienteId)> ObtenerConPaginacion(string sub, long idNegocio, short tipoCliente, long? idClientePadre = null, long? primerId = null, string? busqueda = null) {
+			busqueda = busqueda?.Trim();
+			if (string.IsNullOrWhiteSpace(busqueda)) busqueda = null;
+
 			// Se valida que el negocio este vigente y pertenezca al usuario...
 			_ = await negocioBcp.Obtener(idNegocio, validarVigencia: true, validarSub: sub);
 
