@@ -37,12 +37,16 @@ namespace TanatosAPI.Business {
 			Usuario? usuario = await usuarioDao.ObtenerPorUserName(userName, transaction);
 			if (usuario == null) {
 				Dictionary<string, string> atributosUsuario = await cognitoHelper.ObtenerUsuario(userName);
+
+				string? apellido = atributosUsuario.GetValueOrDefault("family_name");
+				if (apellido == "N/A") apellido = null;
+
 				usuario = await Crear(
 					atributosUsuario.GetValueOrDefault("sub") ?? throw new InvalidOperationException("No se encuentra el sub en Cognito."),
 					userName,
 					null,
 					atributosUsuario.GetValueOrDefault("given_name"),
-					atributosUsuario.GetValueOrDefault("family_name"),
+					apellido,
 					atributosUsuario.GetValueOrDefault("email"),
 					transaction
 				);

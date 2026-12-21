@@ -242,6 +242,15 @@ namespace Cdk
 					CustomEmailSender = postConfirmationFunction,
 				}
 			});
+
+			CfnUserPool cfnUserPool = (CfnUserPool)userPool.Node.DefaultChild;
+			cfnUserPool.AddPropertyOverride(
+				"LambdaConfig.InboundFederation",
+				new Dictionary<string, object> {
+					["LambdaArn"] = postConfirmationFunction.FunctionArn,
+					["LambdaVersion"] = "V1_0"
+				}
+			);
 			
 			_ = new UserPoolGroup(this, $"{appName}AdminUserGroup", new UserPoolGroupProps {
 				GroupName = "Admin",
