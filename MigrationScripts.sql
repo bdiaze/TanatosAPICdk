@@ -3980,3 +3980,21 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261221200106_AddUnaccentExtension') THEN
+    CREATE EXTENSION IF NOT EXISTS unaccent;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261221200106_AddUnaccentExtension') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261221200106_AddUnaccentExtension', '10.0.16');
+    END IF;
+END $EF$;
+COMMIT;
+
