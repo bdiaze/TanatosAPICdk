@@ -65,8 +65,8 @@ namespace TanatosAPI.Repositories {
 					"COALESCE(RUT, '') ILIKE '%' || REPLACE(REPLACE(@BUSQUEDA, '.', ''), '-', '') || '%' OR " +
 					"(" +
 						"SELECT BOOL_AND(" +
-							"UNACCENT(COALESCE(C.NOMBRE, '')) ILIKE '%' || P.PALABRA || '%' OR " +
-							"UNACCENT(COALESCE(C.OBSERVACION, '')) ILIKE '%' || P.PALABRA || '%'" +
+							"UNACCENT(COALESCE(NOMBRE, '')) ILIKE '%' || P.PALABRA || '%' OR " +
+							"UNACCENT(COALESCE(OBSERVACION, '')) ILIKE '%' || P.PALABRA || '%'" +
 						") " +
 						"FROM UNNEST(REGEXP_SPLIT_TO_ARRAY(UNACCENT(TRIM(@BUSQUEDA)), '\\s+')) AS P(PALABRA)" +
 					")" +
