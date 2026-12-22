@@ -920,6 +920,7 @@ namespace TanatosAPI.Design.Contexts {
 				entity.Property(o => o.Nombre).HasComment("Nombre del cliente.");
 				entity.Property(o => o.IdClientePadre).HasComment("Identificador del cliente padre.");
 				entity.Property(o => o.Observacion).HasComment("Observación relacionada con el cliente.");
+				entity.Property(o => o.UltimaInteraccion).HasComment("Fecha en la que se efectuó la última interacción con el cliente.");
 				entity.Property(o => o.FechaCreacion).HasComment("Fecha en que se creó el cliente.");
 				entity.Property(o => o.FechaEliminacion).HasComment("Fecha en que se eliminó el cliente.");
 				entity.Property(o => o.Vigencia).HasComment("Vigencia del cliente.");

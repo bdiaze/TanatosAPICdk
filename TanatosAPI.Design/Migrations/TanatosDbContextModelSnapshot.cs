@@ -327,6 +327,11 @@ namespace TanatosAPI.Design.Migrations
                         .HasColumnName("tipo_persona")
                         .HasComment("Tipo de persona a la que corresponde el cliente. 1: Persona natural - 2: Persona jurídica.");
 
+                    b.Property<DateTime?>("UltimaInteraccion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ultima_interaccion")
+                        .HasComment("Fecha en la que se efectuó la última interacción con el cliente.");
+
                     b.Property<bool>("Vigencia")
                         .HasColumnType("boolean")
                         .HasColumnName("vigencia")

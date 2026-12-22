@@ -3998,3 +3998,22 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261222003023_ColumnUltimaInteraccionCliente') THEN
+    ALTER TABLE tanatos.cliente ADD ultima_interaccion timestamp with time zone;
+    COMMENT ON COLUMN tanatos.cliente.ultima_interaccion IS 'Fecha en la que se efectuó la última interacción con el cliente.';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261222003023_ColumnUltimaInteraccionCliente') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261222003023_ColumnUltimaInteraccionCliente', '10.0.16');
+    END IF;
+END $EF$;
+COMMIT;
+

@@ -7,13 +7,14 @@ using TanatosAPI.Interfaces.Repositories;
 
 namespace TanatosAPI.Repositories {
 	public class ClienteDao(IDatabaseConnectionHelper connectionHelper) : IClienteDao {
-		public async Task<List<Cliente>> Obtener(HashSet<long> ids, NpgsqlTransaction? transaction = null) {
+		public async Task<List<Cliente>> Obtener(HashSet<long> ids, bool forUpdate = false, NpgsqlTransaction? transaction = null) {
 			string query =
 				"SELECT ID, SUB, ID_NEGOCIO, TIPO_PERSONA, " +
-				"TIPO_CLIENTE, RUT, NOMBRE, ID_CLIENTE_PADRE, OBSERVACION, " +
+				"TIPO_CLIENTE, RUT, NOMBRE, ID_CLIENTE_PADRE, OBSERVACION, ULTIMA_INTERACCION, " +
 				"FECHA_CREACION, FECHA_ELIMINACION, VIGENCIA " +
 				"FROM TANATOS.CLIENTE " +
 				"WHERE ID = ANY(@IDS)";
+			if (forUpdate) query += " FOR UPDATE";
 
 			bool disposeConnection = transaction?.Connection == null;
 			NpgsqlConnection connection = transaction?.Connection ?? await connectionHelper.ObtenerConexion();
@@ -36,6 +37,7 @@ namespace TanatosAPI.Repositories {
 						Nombre = reader.GetString(reader.GetOrdinal("NOMBRE")),
 						IdClientePadre = await reader.IsDBNullAsync(reader.GetOrdinal("ID_CLIENTE_PADRE")) ? null : reader.GetInt64(reader.GetOrdinal("ID_CLIENTE_PADRE")),
 						Observacion = await reader.IsDBNullAsync(reader.GetOrdinal("OBSERVACION")) ? null : reader.GetString(reader.GetOrdinal("OBSERVACION")),
+						UltimaInteraccion = await reader.IsDBNullAsync(reader.GetOrdinal("ULTIMA_INTERACCION")) ? null : reader.GetDateTime(reader.GetOrdinal("ULTIMA_INTERACCION")),
 						FechaCreacion = reader.GetDateTime(reader.GetOrdinal("FECHA_CREACION")),
 						FechaEliminacion = await reader.IsDBNullAsync(reader.GetOrdinal("FECHA_ELIMINACION")) ? null : reader.GetDateTime(reader.GetOrdinal("FECHA_ELIMINACION")),
 						Vigencia = reader.GetBoolean(reader.GetOrdinal("VIGENCIA"))
@@ -52,7 +54,7 @@ namespace TanatosAPI.Repositories {
 		public async Task<List<Cliente>> ObtenerConPaginacion(string sub, long idNegocio, short tipoCliente, long? idClientePadre = null, bool? vigencia = true, long? primerId = null, int? cantidad = 50, string? busqueda = null, NpgsqlTransaction? transaction = null) {
 			string query =
 				"SELECT ID, SUB, ID_NEGOCIO, TIPO_PERSONA, " +
-				"TIPO_CLIENTE, RUT, NOMBRE, ID_CLIENTE_PADRE, OBSERVACION, " +
+				"TIPO_CLIENTE, RUT, NOMBRE, ID_CLIENTE_PADRE, OBSERVACION, ULTIMA_INTERACCION, " +
 				"FECHA_CREACION, FECHA_ELIMINACION, VIGENCIA " +
 				"FROM TANATOS.CLIENTE " +
 				"WHERE SUB = @SUB AND " +
@@ -111,6 +113,7 @@ namespace TanatosAPI.Repositories {
 						Nombre = reader.GetString(reader.GetOrdinal("NOMBRE")),
 						IdClientePadre = await reader.IsDBNullAsync(reader.GetOrdinal("ID_CLIENTE_PADRE")) ? null : reader.GetInt64(reader.GetOrdinal("ID_CLIENTE_PADRE")),
 						Observacion = await reader.IsDBNullAsync(reader.GetOrdinal("OBSERVACION")) ? null : reader.GetString(reader.GetOrdinal("OBSERVACION")),
+						UltimaInteraccion = await reader.IsDBNullAsync(reader.GetOrdinal("ULTIMA_INTERACCION")) ? null : reader.GetDateTime(reader.GetOrdinal("ULTIMA_INTERACCION")),
 						FechaCreacion = reader.GetDateTime(reader.GetOrdinal("FECHA_CREACION")),
 						FechaEliminacion = await reader.IsDBNullAsync(reader.GetOrdinal("FECHA_ELIMINACION")) ? null : reader.GetDateTime(reader.GetOrdinal("FECHA_ELIMINACION")),
 						Vigencia = reader.GetBoolean(reader.GetOrdinal("VIGENCIA"))
@@ -126,8 +129,8 @@ namespace TanatosAPI.Repositories {
 
 		public async Task<long> Insertar(Cliente item, NpgsqlTransaction? transaction = null) {
 			string query =
-				"INSERT INTO TANATOS.CLIENTE(SUB, ID_NEGOCIO, TIPO_PERSONA, TIPO_CLIENTE, RUT, NOMBRE, ID_CLIENTE_PADRE, OBSERVACION, FECHA_CREACION, FECHA_ELIMINACION, VIGENCIA) " +
-				"VALUES (@SUB, @IDNEGOCIO, @TIPOPERSONA, @TIPOCLIENTE, @RUT, @NOMBRE, @IDCLIENTEPADRE, @OBSERVACION, @FECHACREACION, @FECHAELIMINACION, @VIGENCIA) " +
+				"INSERT INTO TANATOS.CLIENTE(SUB, ID_NEGOCIO, TIPO_PERSONA, TIPO_CLIENTE, RUT, NOMBRE, ID_CLIENTE_PADRE, OBSERVACION, ULTIMA_INTERACCION, FECHA_CREACION, FECHA_ELIMINACION, VIGENCIA) " +
+				"VALUES (@SUB, @IDNEGOCIO, @TIPOPERSONA, @TIPOCLIENTE, @RUT, @NOMBRE, @IDCLIENTEPADRE, @OBSERVACION, @ULTIMAINTERACCION, @FECHACREACION, @FECHAELIMINACION, @VIGENCIA) " +
 				"RETURNING ID";
 
 			bool disposeConnection = transaction?.Connection == null;
@@ -143,6 +146,7 @@ namespace TanatosAPI.Repositories {
 				command.Parameters.AddWithValue("NOMBRE", item.Nombre);
 				command.Parameters.AddWithValue("IDCLIENTEPADRE", (object?)item.IdClientePadre ?? DBNull.Value);
 				command.Parameters.AddWithValue("OBSERVACION", (object?)item.Observacion ?? DBNull.Value);
+				command.Parameters.AddWithValue("ULTIMAINTERACCION", (object?)item.UltimaInteraccion ?? DBNull.Value);
 				command.Parameters.AddWithValue("FECHACREACION", item.FechaCreacion);
 				command.Parameters.AddWithValue("FECHAELIMINACION", (object?)item.FechaEliminacion ?? DBNull.Value);
 				command.Parameters.AddWithValue("VIGENCIA", item.Vigencia);
@@ -158,7 +162,7 @@ namespace TanatosAPI.Repositories {
 			string query =
 				"UPDATE TANATOS.CLIENTE SET " +
 				"SUB = @SUB, ID_NEGOCIO = @IDNEGOCIO, TIPO_PERSONA = @TIPOPERSONA, TIPO_CLIENTE = @TIPOCLIENTE, " +
-				"RUT = @RUT, NOMBRE = @NOMBRE, ID_CLIENTE_PADRE = @IDCLIENTEPADRE, OBSERVACION = @OBSERVACION, " +
+				"RUT = @RUT, NOMBRE = @NOMBRE, ID_CLIENTE_PADRE = @IDCLIENTEPADRE, OBSERVACION = @OBSERVACION, ULTIMA_INTERACCION = @ULTIMAINTERACCION, " +
 				"FECHA_CREACION = @FECHACREACION, FECHA_ELIMINACION = @FECHAELIMINACION, VIGENCIA = @VIGENCIA " +
 				"WHERE ID = @ID";
 
@@ -175,6 +179,7 @@ namespace TanatosAPI.Repositories {
 				command.Parameters.AddWithValue("NOMBRE", item.Nombre);
 				command.Parameters.AddWithValue("IDCLIENTEPADRE", (object?)item.IdClientePadre ?? DBNull.Value);
 				command.Parameters.AddWithValue("OBSERVACION", (object?)item.Observacion ?? DBNull.Value);
+				command.Parameters.AddWithValue("ULTIMAINTERACCION", (object?)item.UltimaInteraccion ?? DBNull.Value);
 				command.Parameters.AddWithValue("FECHACREACION", item.FechaCreacion);
 				command.Parameters.AddWithValue("FECHAELIMINACION", (object?)item.FechaEliminacion ?? DBNull.Value);
 				command.Parameters.AddWithValue("VIGENCIA", item.Vigencia);
