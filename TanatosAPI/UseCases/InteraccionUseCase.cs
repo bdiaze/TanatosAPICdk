@@ -74,7 +74,7 @@ namespace TanatosAPI.UseCases {
 				_ = await negocioBcp.Obtener(idNegocio, validarVigencia: true, validarSub: sub, transaction: transaction!.NpgsqlTransaction());
 
 				// Se valida que el cliente pertenezca al usuario y este vigente...
-				Cliente cliente = (await clienteBcp.Obtener(idCliente, validarVigencia: true, validarSub: sub, validarIdNegocio: idNegocio, transaction: transaction!.NpgsqlTransaction()))!;
+				Cliente cliente = (await clienteBcp.Obtener(idCliente, validarVigencia: true, validarSub: sub, validarIdNegocio: idNegocio, forUpdate: true, transaction: transaction!.NpgsqlTransaction()))!;
 
 				// Se valida que el cliente no sea subcliente...
 				if (cliente.TipoCliente == 2 /* Subcliente */) {
@@ -101,6 +101,11 @@ namespace TanatosAPI.UseCases {
 				nuevo.ClienteRelacionado = clienteRelacionado;
 				nuevo.ContactoRelacionado = contactoRelacionado;
 				nuevo.TipoInteraccion = tipoInteraccion;
+
+				if (cliente.UltimaInteraccion == null || nuevo.FechaInteraccion > cliente.UltimaInteraccion) {
+					cliente.UltimaInteraccion = nuevo.FechaInteraccion;
+					await clienteBcp.Actualizar(cliente, transaction: transaction!.NpgsqlTransaction());
+				}
 
 				if (ownsTransaction) {
 					await transaction!.CommitAsync();
@@ -134,7 +139,7 @@ namespace TanatosAPI.UseCases {
 				_ = await negocioBcp.Obtener(idNegocio, validarVigencia: true, validarSub: sub, transaction: transaction!.NpgsqlTransaction());
 
 				// Se valida que el cliente pertenezca al usuario y este vigente...
-				Cliente cliente = (await clienteBcp.Obtener(idCliente, validarVigencia: true, validarSub: sub, validarIdNegocio: idNegocio, transaction: transaction!.NpgsqlTransaction()))!;
+				Cliente cliente = (await clienteBcp.Obtener(idCliente, validarVigencia: true, validarSub: sub, validarIdNegocio: idNegocio, forUpdate: true, transaction: transaction!.NpgsqlTransaction()))!;
 
 				// Se valida que el cliente no sea subcliente...
 				if (cliente.TipoCliente == 2 /* Subcliente */) {
@@ -160,6 +165,25 @@ namespace TanatosAPI.UseCases {
 				// Se valida que el tipo de interacción este vigente...
 				TipoInteraccion tipoInteraccion = (await tipoInteraccionBcp.Obtener(idTipoInteraccion, validarVigencia: true, transaction!.NpgsqlTransaction()))!;
 
+				// Si se cambia la fecha de interacción, se actualiza la última interacción si es mayor, o se recalcula si es menor y era la última interacción...
+				if (existente.FechaInteraccion != fechaInteraccion) {
+					if (cliente.UltimaInteraccion == null || fechaInteraccion > cliente.UltimaInteraccion) {
+						cliente.UltimaInteraccion = fechaInteraccion;
+						await clienteBcp.Actualizar(cliente, transaction: transaction!.NpgsqlTransaction());
+					} else if (existente.FechaInteraccion == cliente.UltimaInteraccion) {
+						// Se obtiene la mayor fecha de interacción del cliente (excluyendo caso actual), y se compara con la nueva fecha de interacción...
+						List<Interaccion> otrasInteracciones = [.. (await interaccionBcp.ObtenerPorCliente(idCliente, filtrarVigente: true, transaction!.NpgsqlTransaction())).Where(i => i.Id != idInteraccion)];
+						DateTime? mayorInteraccion = otrasInteracciones.Count > 0 ? otrasInteracciones.Max(i => i.FechaInteraccion) : null;
+						if (mayorInteraccion == null) {
+							cliente.UltimaInteraccion = fechaInteraccion;
+							await clienteBcp.Actualizar(cliente, transaction: transaction!.NpgsqlTransaction());
+						} else {
+							cliente.UltimaInteraccion = fechaInteraccion > mayorInteraccion ? fechaInteraccion : mayorInteraccion;
+							await clienteBcp.Actualizar(cliente, transaction: transaction!.NpgsqlTransaction());
+						}
+					}
+				}
+
 				if (existente.IdClienteRelacionado != idClienteRelacionado || existente.IdContactoRelacionado != idContactoRelacionado ||
 					existente.IdTipoInteraccion != idTipoInteraccion || existente.FechaInteraccion != fechaInteraccion ||
 					existente.Detalle != detalle) {
@@ -171,7 +195,6 @@ namespace TanatosAPI.UseCases {
 					existente.Detalle = detalle;
 
 					await interaccionBcp.Actualizar(existente, transaction: transaction!.NpgsqlTransaction());
-
 				}
 
 				existente.ClienteRelacionado = clienteRelacionado;
@@ -209,12 +232,19 @@ namespace TanatosAPI.UseCases {
 				_ = await negocioBcp.Obtener(idNegocio, validarVigencia: true, validarSub: sub, transaction: transaction!.NpgsqlTransaction());
 
 				// Se valida que el cliente pertenezca al usuario y este vigente...
-				_ = await clienteBcp.Obtener(idCliente, validarVigencia: true, validarSub: sub, validarIdNegocio: idNegocio, transaction: transaction!.NpgsqlTransaction());
+				Cliente cliente = (await clienteBcp.Obtener(idCliente, validarVigencia: true, validarSub: sub, validarIdNegocio: idNegocio, forUpdate: true, transaction: transaction!.NpgsqlTransaction()))!;
 
 				// Se valida que la interacción pertenezca al cliente y este vigente...
 				Interaccion? interaccion = await interaccionBcp.Obtener(idInteraccion, filtrarVigente: true, validarIdCliente: idCliente, transaction: transaction!.NpgsqlTransaction());
-
+								
 				if (interaccion != null) {
+					if (interaccion.FechaInteraccion == cliente.UltimaInteraccion) {
+						// Se obtiene la mayor fecha de interacción del cliente (excluyendo caso actual), y se compara con la nueva fecha de interacción...
+						List<Interaccion> otrasInteracciones = [.. (await interaccionBcp.ObtenerPorCliente(idCliente, filtrarVigente: true, transaction!.NpgsqlTransaction())).Where(i => i.Id != idInteraccion)];;
+						cliente.UltimaInteraccion = otrasInteracciones.Count > 0 ? otrasInteracciones.Max(i => i.FechaInteraccion) : null;
+						await clienteBcp.Actualizar(cliente, transaction: transaction!.NpgsqlTransaction());
+					}
+
 					await interaccionBcp.Eliminar(interaccion, transaction!.NpgsqlTransaction());
 				}
 

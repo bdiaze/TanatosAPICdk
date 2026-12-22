@@ -43,8 +43,9 @@ namespace TanatosAPI.Endpoints {
 									NombreTipoContacto = c.TipoContacto?.Nombre,
 									Valor = c.Valor,
 									Principal = c.Principal,
-                                }) ?? []]
-                            };
+                                }) ?? []],
+								UltimaInteraccion = i.UltimaInteraccion
+							};
 						})],
 						SiguienteId = siguienteId
 					};
@@ -87,7 +88,8 @@ namespace TanatosAPI.Endpoints {
 							NombreTipoContacto = c.TipoContacto?.Nombre,
 							Valor = c.Valor,
 							Principal = c.Principal,
-						}) ?? []]
+						}) ?? []],
+						UltimaInteraccion = cliente.UltimaInteraccion
 					};
 
 					LambdaLogger.Log(
@@ -130,8 +132,9 @@ namespace TanatosAPI.Endpoints {
                                     NombreTipoContacto = c.TipoContacto?.Nombre,
                                     Valor = c.Valor,
                                     Principal = c.Principal,
-                                }) ?? []]
-                            };
+                                }) ?? []],
+								UltimaInteraccion = i.UltimaInteraccion
+							};
 						})],
 						SiguienteId = siguienteId
 					};
@@ -184,8 +187,9 @@ namespace TanatosAPI.Endpoints {
 							NombreTipoContacto = c.TipoContacto?.Nombre,
 							Valor = c.Valor,
 							Principal = c.Principal,
-						}) ?? []]
-                    };
+						}) ?? []],
+						UltimaInteraccion = nuevo.UltimaInteraccion
+					};
 
 					LambdaLogger.Log(
 						$"[POST] - [Cliente] - [Crear] - [{stopwatch.ElapsedMilliseconds} ms] - [{StatusCodes.Status200OK}] - " +
@@ -234,8 +238,9 @@ namespace TanatosAPI.Endpoints {
                             NombreTipoContacto = c.TipoContacto?.Nombre,
                             Valor = c.Valor,
                             Principal = c.Principal,
-                        }) ?? []]
-                    };
+                        }) ?? []],
+						UltimaInteraccion = existente.UltimaInteraccion
+					};
 
 					LambdaLogger.Log(
 						$"[PUT] - [Cliente] - [Actualizar] - [{stopwatch.ElapsedMilliseconds} ms] - [{StatusCodes.Status200OK}] - " +

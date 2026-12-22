@@ -44,6 +44,9 @@ namespace TanatosAPI.Entities.Models {
 		[Column("observacion")]
 		public string? Observacion { get; set; }
 
+		[Column("ultima_interaccion", TypeName = "timestamp with time zone")]
+		public DateTime? UltimaInteraccion { get; set; }
+
 		[Required]
 		[Column("fecha_creacion", TypeName = "timestamp with time zone")]
 		public required DateTime FechaCreacion { get; set; }

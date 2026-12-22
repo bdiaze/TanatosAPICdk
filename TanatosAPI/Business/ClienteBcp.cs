@@ -29,8 +29,8 @@ namespace TanatosAPI.Business {
 			return [.. items.Where(c => EstaVigente(c))];
 		}
 
-		public async Task<Cliente?> Obtener(long id, bool filtrarVigente = false, bool validarVigencia = false, string? validarSub = null, long? validarIdNegocio = null, long? validarIdClientePadre = null, NpgsqlTransaction? transaction = null) {
-			Cliente? item = (await clienteDao.Obtener([id], transaction)).FirstOrDefault();
+		public async Task<Cliente?> Obtener(long id, bool filtrarVigente = false, bool validarVigencia = false, string? validarSub = null, long? validarIdNegocio = null, long? validarIdClientePadre = null, bool forUpdate = false, NpgsqlTransaction? transaction = null) {
+			Cliente? item = (await clienteDao.Obtener([id], forUpdate, transaction)).FirstOrDefault();
 			if (validarVigencia && !EstaVigente(item)) throw new ErrorValidacion(TipoErrorValidacion.NoVigente, "El cliente no existe o no está vigente", "El cliente es inválido.");
 			if (item != null) {
 				if (validarSub != null && !Pertenece(item, validarSub)) throw new ErrorValidacion(TipoErrorValidacion.NoPertenece, "El cliente no pertenece al usuario", "El cliente es inválido.");
