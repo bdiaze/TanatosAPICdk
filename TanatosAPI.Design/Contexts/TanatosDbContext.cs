@@ -368,6 +368,7 @@ namespace TanatosAPI.Design.Contexts {
 				entity.Property(o => o.IdNegocio).HasComment("Identificador del negocio al que pertenece el documento.");
 				entity.Property(o => o.IdHistorialNormaSuscrita).HasComment("Identificador del vencimiento asociado al documento.");
 				entity.Property(o => o.IdMovimientoFinanciero).HasComment("Identificador del movimiento financiero asociado al documento.");
+				entity.Property(o => o.IdCliente).HasComment("Identificador del cliente asociado al documento.");
 				entity.Property(o => o.BucketName).HasComment("Nombre del bucket donde está almacenado el documento.");
                 entity.Property(o => o.BucketKey).HasComment("Identificador del objeto dentro del bucket.");
                 entity.Property(o => o.NombreArchivo).HasComment("Nombre original del archivo.");
@@ -392,6 +393,12 @@ namespace TanatosAPI.Design.Contexts {
                     .HasOne(o => o.MovimientoFinanciero)
 					.WithMany(o => o.DocumentosAdjuntos)
 					.HasForeignKey(o => o.IdMovimientoFinanciero)
+					.OnDelete(DeleteBehavior.Restrict);
+
+				entity
+					.HasOne(o => o.Cliente)
+					.WithMany(o => o.DocumentosAdjuntos)
+					.HasForeignKey(o => o.IdCliente)
 					.OnDelete(DeleteBehavior.Restrict);
 
 				entity

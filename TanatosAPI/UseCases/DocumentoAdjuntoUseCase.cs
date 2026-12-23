@@ -8,7 +8,7 @@ using TanatosAPI.Interfaces.Business;
 using TanatosAPI.Repositories;
 
 namespace TanatosAPI.UseCases {
-    public class DocumentoAdjuntoUseCase(ISuscripcionBcp suscripcionBcp, IDocumentoAdjuntoBcp documentoAdjuntoBcp, INegocioBcp negocioBcp, INormaSuscritaBcp normaSuscritaBcp, IHistorialNormaSuscritaBcp historialNormaSuscritaBcp, IHistorialNotificacionBcp historialNotificacionBcp, ICuentaFinancieraBcp cuentaFinancieraBcp, IMovimientoFinancieroBcp movimientoFinancieroBcp) {
+    public class DocumentoAdjuntoUseCase(ISuscripcionBcp suscripcionBcp, IDocumentoAdjuntoBcp documentoAdjuntoBcp, INegocioBcp negocioBcp, INormaSuscritaBcp normaSuscritaBcp, IHistorialNormaSuscritaBcp historialNormaSuscritaBcp, IHistorialNotificacionBcp historialNotificacionBcp, ICuentaFinancieraBcp cuentaFinancieraBcp, IMovimientoFinancieroBcp movimientoFinancieroBcp, IClienteBcp clienteBcp) {
         public async Task<List<DocumentoAdjunto>> ObtenerVigentes(string sub, long idHistorialNormaSuscrita) {
             HistorialNormaSuscrita historialNormaSuscrita = (await historialNormaSuscritaBcp.Obtener(idHistorialNormaSuscrita, validarVigencia: true))!;
 
@@ -29,44 +29,64 @@ namespace TanatosAPI.UseCases {
 
             return await documentoAdjuntoBcp.ObtenerPorMovimiento([idMovimientoFinanciero], filtrarVigentes: true, filtrarRecepcionados: true);
 		}
-        
-        public async Task<(string preSignedUrl, Dictionary<string, string> fields, DocumentoAdjunto documentoAdjunto)> GenerarUrlSubida(string? sub, string nombreArchivo, string mime, long tamanno, long? idHistorialNormaSuscrita = null, long? idMovimientoFinanciero = null) {
+
+		public async Task<List<DocumentoAdjunto>> ObtenerVigentesPorCliente(string sub, long idCliente) {
+			Cliente cliente = (await clienteBcp.Obtener(idCliente, validarVigencia: true, validarSub: sub))!;
+			_ = await negocioBcp.Obtener(cliente.IdNegocio, validarVigencia: true, validarSub: sub);
+
+			return await documentoAdjuntoBcp.ObtenerPorCliente([idCliente], filtrarVigentes: true, filtrarRecepcionados: true);
+		}
+
+		public async Task<(string preSignedUrl, Dictionary<string, string> fields, DocumentoAdjunto documentoAdjunto)> GenerarUrlSubida(string? sub, string nombreArchivo, string mime, long tamanno, long? idHistorialNormaSuscrita = null, long? idMovimientoFinanciero = null, long? idCliente = null) {
             nombreArchivo = nombreArchivo.Trim();
             mime = mime.Trim();
 
             if (idHistorialNormaSuscrita != null) {
-				HistorialNormaSuscrita historialNormaSuscrita = (await historialNormaSuscritaBcp.Obtener(idHistorialNormaSuscrita.Value, validarVigencia: true, validarSinCompletitud: true))!;
-				NormaSuscrita normaSuscrita = (await normaSuscritaBcp.Obtener(historialNormaSuscrita!.IdNormaSuscrita, validarVigencia: true, validarSub: sub))!;
+                HistorialNormaSuscrita historialNormaSuscrita = (await historialNormaSuscritaBcp.Obtener(idHistorialNormaSuscrita.Value, validarVigencia: true, validarSinCompletitud: true))!;
+                NormaSuscrita normaSuscrita = (await normaSuscritaBcp.Obtener(historialNormaSuscrita!.IdNormaSuscrita, validarVigencia: true, validarSub: sub))!;
                 _ = await negocioBcp.Obtener(normaSuscrita.IdNegocio, validarVigencia: true, validarSub: sub);
                 await suscripcionBcp.ValidarTienePlanEmpresa(normaSuscrita.Sub);
 
-				return await documentoAdjuntoBcp.GenerarUrlSubida(
-				    normaSuscrita.Sub,
-				    normaSuscrita.IdNegocio,
-					nombreArchivo,
-					mime,
-					tamanno,
-					idNormaSuscrita: normaSuscrita.Id,
-				    idHistorialNormaSuscrita: historialNormaSuscrita.Id
-			    );
-			} else if (idMovimientoFinanciero != null) {
+                return await documentoAdjuntoBcp.GenerarUrlSubida(
+                    normaSuscrita.Sub,
+                    normaSuscrita.IdNegocio,
+                    nombreArchivo,
+                    mime,
+                    tamanno,
+                    idNormaSuscrita: normaSuscrita.Id,
+                    idHistorialNormaSuscrita: historialNormaSuscrita.Id
+                );
+            } else if (idMovimientoFinanciero != null) {
                 MovimientoFinanciero movimientoFinanciero = (await movimientoFinancieroBcp.Obtener(idMovimientoFinanciero.Value, validarVigencia: true))!;
                 CuentaFinanciera cuentaFinanciera = (await cuentaFinancieraBcp.Obtener(movimientoFinanciero.IdCuentaFinanciera, validarVigencia: true, validarSub: sub))!;
-				_ = await negocioBcp.Obtener(cuentaFinanciera.IdNegocio, validarVigencia: true, validarSub: sub);
-				await suscripcionBcp.ValidarTienePlanEmpresa(cuentaFinanciera.Sub);
+                _ = await negocioBcp.Obtener(cuentaFinanciera.IdNegocio, validarVigencia: true, validarSub: sub);
+                await suscripcionBcp.ValidarTienePlanEmpresa(cuentaFinanciera.Sub);
+
+                return await documentoAdjuntoBcp.GenerarUrlSubida(
+                    cuentaFinanciera.Sub,
+                    cuentaFinanciera.IdNegocio,
+                    nombreArchivo,
+                    mime,
+                    tamanno,
+                    idCuentaFinanciera: cuentaFinanciera.Id,
+                    idMovimientoFinanciero: movimientoFinanciero.Id
+                );
+            } else if (idCliente != null) {
+                Cliente cliente = (await clienteBcp.Obtener(idCliente.Value, validarVigencia: true, validarSub: sub))!;
+				_ = await negocioBcp.Obtener(cliente.IdNegocio, validarVigencia: true, validarSub: sub);
+				await suscripcionBcp.ValidarTienePlanEmpresa(cliente.Sub);
 
 				return await documentoAdjuntoBcp.GenerarUrlSubida(
-					cuentaFinanciera.Sub,
-					cuentaFinanciera.IdNegocio,
+					cliente.Sub,
+					cliente.IdNegocio,
 					nombreArchivo,
 					mime,
 					tamanno,
-					idCuentaFinanciera: cuentaFinanciera.Id,
-					idMovimientoFinanciero: movimientoFinanciero.Id
+					idCliente: cliente.Id
 				);
 			} else {
-				throw new InvalidOperationException("Se debe incluir el ID del vencimiento o el ID del movimiento.");
-			}
+                throw new InvalidOperationException("Se debe incluir el ID del vencimiento o el ID del movimiento.");
+            }
         }
 
         public async Task<(string preSignedUrl, Dictionary<string, string> fields, DocumentoAdjunto documentoAdjunto)> GenerarUrlSubidaPorCodigoAcceso(string codigoAcceso, string nombreArchivo, string mime, long tamanno) {
@@ -78,8 +98,8 @@ namespace TanatosAPI.UseCases {
             return await GenerarUrlSubida(null, nombreArchivo, mime, tamanno, idHistorialNormaSuscrita: historialNotificacion.IdHistorialNormaSuscrita);
         }
 
-        public async Task ConfirmarSubida(string? sub, long idDocumentoAdjunto, long? idHistorialNormaSuscrita = null, long? idMovimientoFinanciero = null) {
-            DocumentoAdjunto documentoAdjunto = (await documentoAdjuntoBcp.Obtener(idDocumentoAdjunto, validarVigencia: true, validarIdHistorialNormaSuscrita: idHistorialNormaSuscrita, validarIdMovimientoFinanciero: idMovimientoFinanciero))!;
+        public async Task ConfirmarSubida(string? sub, long idDocumentoAdjunto, long? idHistorialNormaSuscrita = null, long? idMovimientoFinanciero = null, long? idCliente = null) {
+            DocumentoAdjunto documentoAdjunto = (await documentoAdjuntoBcp.Obtener(idDocumentoAdjunto, validarVigencia: true, validarIdHistorialNormaSuscrita: idHistorialNormaSuscrita, validarIdMovimientoFinanciero: idMovimientoFinanciero, validarIdCliente: idCliente))!;
            
             if (documentoAdjunto.IdHistorialNormaSuscrita != null) {
 				HistorialNormaSuscrita historialNormaSuscrita = (await historialNormaSuscritaBcp.Obtener(documentoAdjunto.IdHistorialNormaSuscrita.Value, validarVigencia: true, validarSinCompletitud: true))!;
@@ -89,6 +109,9 @@ namespace TanatosAPI.UseCases {
                 MovimientoFinanciero movimientoFinanciero = (await movimientoFinancieroBcp.Obtener(documentoAdjunto.IdMovimientoFinanciero.Value, validarVigencia: true))!;
 				CuentaFinanciera cuentaFinanciera = (await cuentaFinancieraBcp.Obtener(movimientoFinanciero.IdCuentaFinanciera, validarVigencia: true, validarSub: sub))!;
 				_ = await negocioBcp.Obtener(cuentaFinanciera.IdNegocio, validarVigencia: true, validarSub: sub);
+			} else if (documentoAdjunto.IdCliente != null) {
+                Cliente cliente = (await clienteBcp.Obtener(documentoAdjunto.IdCliente.Value, validarVigencia: true, validarSub: sub))!;
+				_ = await negocioBcp.Obtener(cliente.IdNegocio, validarVigencia: true, validarSub: sub);
 			}
             
             await documentoAdjuntoBcp.ConfirmarSubida(documentoAdjunto);
@@ -100,8 +123,8 @@ namespace TanatosAPI.UseCases {
             await ConfirmarSubida(null, idDocumentoAdjunto, idHistorialNormaSuscrita: historialNotificacion!.IdHistorialNormaSuscrita);
         }
 
-        public async Task<string> GenerarUrlBajada(string? sub, long idDocumentoAdjunto, long? idHistorialNormaSuscrita = null, long? idMovimientoFinanciero = null, bool paraVisualizacion = false) {
-            DocumentoAdjunto documentoAdjunto = (await documentoAdjuntoBcp.Obtener(idDocumentoAdjunto, validarVigencia: true, validarIdHistorialNormaSuscrita: idHistorialNormaSuscrita, validarIdMovimientoFinanciero: idMovimientoFinanciero))!;
+        public async Task<string> GenerarUrlBajada(string? sub, long idDocumentoAdjunto, long? idHistorialNormaSuscrita = null, long? idMovimientoFinanciero = null, long? idCliente = null, bool paraVisualizacion = false) {
+            DocumentoAdjunto documentoAdjunto = (await documentoAdjuntoBcp.Obtener(idDocumentoAdjunto, validarVigencia: true, validarIdHistorialNormaSuscrita: idHistorialNormaSuscrita, validarIdMovimientoFinanciero: idMovimientoFinanciero, validarIdCliente: idCliente))!;
 
             if (documentoAdjunto.IdHistorialNormaSuscrita != null) {
                 HistorialNormaSuscrita historialNormaSuscrita = (await historialNormaSuscritaBcp.Obtener(documentoAdjunto.IdHistorialNormaSuscrita.Value, validarVigencia: true))!;
@@ -116,6 +139,9 @@ namespace TanatosAPI.UseCases {
 				MovimientoFinanciero movimientoFinanciero = (await movimientoFinancieroBcp.Obtener(documentoAdjunto.IdMovimientoFinanciero.Value, validarVigencia: true))!;
 				CuentaFinanciera cuentaFinanciera = (await cuentaFinancieraBcp.Obtener(movimientoFinanciero.IdCuentaFinanciera, validarVigencia: true, validarSub: sub))!;
 				_ = await negocioBcp.Obtener(cuentaFinanciera.IdNegocio, validarVigencia: true, validarSub: sub);
+			} else if (documentoAdjunto.IdCliente != null) {
+				Cliente cliente = (await clienteBcp.Obtener(documentoAdjunto.IdCliente.Value, validarVigencia: true, validarSub: sub))!;
+				_ = await negocioBcp.Obtener(cliente.IdNegocio, validarVigencia: true, validarSub: sub);
 			}
 
             return await documentoAdjuntoBcp.GenerarUrlBajada(documentoAdjunto, paraVisualizacion);
@@ -127,8 +153,8 @@ namespace TanatosAPI.UseCases {
             return await GenerarUrlBajada(null, idDocumentoAdjunto, idHistorialNormaSuscrita: historialNotificacion!.IdHistorialNormaSuscrita, paraVisualizacion: paraVisualizacion);
         }
 
-        public async Task Eliminar(string? sub, long idDocumentoAdjunto, long? idHistorialNormaSuscrita = null, long? idMovimientoFinanciero = null) {
-            DocumentoAdjunto? documentoAdjunto = await documentoAdjuntoBcp.Obtener(idDocumentoAdjunto, filtrarVigente: true, validarIdHistorialNormaSuscrita: idHistorialNormaSuscrita, validarIdMovimientoFinanciero: idMovimientoFinanciero);
+        public async Task Eliminar(string? sub, long idDocumentoAdjunto, long? idHistorialNormaSuscrita = null, long? idMovimientoFinanciero = null, long? idCliente = null) {
+            DocumentoAdjunto? documentoAdjunto = await documentoAdjuntoBcp.Obtener(idDocumentoAdjunto, filtrarVigente: true, validarIdHistorialNormaSuscrita: idHistorialNormaSuscrita, validarIdMovimientoFinanciero: idMovimientoFinanciero, validarIdCliente: idCliente);
             
             if (documentoAdjunto != null) {
                 if (documentoAdjunto.IdHistorialNormaSuscrita != null) {
@@ -139,9 +165,12 @@ namespace TanatosAPI.UseCases {
 					MovimientoFinanciero movimientoFinanciero = (await movimientoFinancieroBcp.Obtener(documentoAdjunto.IdMovimientoFinanciero.Value, validarVigencia: true))!;
 					CuentaFinanciera cuentaFinanciera = (await cuentaFinancieraBcp.Obtener(movimientoFinanciero.IdCuentaFinanciera, validarVigencia: true, validarSub: sub))!;
 					_ = await negocioBcp.Obtener(cuentaFinanciera.IdNegocio, validarVigencia: true, validarSub: sub);
+				} else if (documentoAdjunto.IdCliente != null) {
+					Cliente cliente = (await clienteBcp.Obtener(documentoAdjunto.IdCliente.Value, validarVigencia: true, validarSub: sub))!;
+					_ = await negocioBcp.Obtener(cliente.IdNegocio, validarVigencia: true, validarSub: sub);
 				}
 
-                await documentoAdjuntoBcp.Eliminar(documentoAdjunto!);
+				await documentoAdjuntoBcp.Eliminar(documentoAdjunto!);
 			}
 		}
 

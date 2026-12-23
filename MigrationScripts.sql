@@ -4017,3 +4017,36 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261222234041_RelationClientDocumentoAdjunto') THEN
+    ALTER TABLE tanatos.documento_adjunto ADD id_cliente bigint;
+    COMMENT ON COLUMN tanatos.documento_adjunto.id_cliente IS 'Identificador del cliente asociado al documento.';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261222234041_RelationClientDocumentoAdjunto') THEN
+    CREATE INDEX "IX_documento_adjunto_id_cliente" ON tanatos.documento_adjunto (id_cliente);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261222234041_RelationClientDocumentoAdjunto') THEN
+    ALTER TABLE tanatos.documento_adjunto ADD CONSTRAINT "FK_documento_adjunto_cliente_id_cliente" FOREIGN KEY (id_cliente) REFERENCES tanatos.cliente (id) ON DELETE RESTRICT;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261222234041_RelationClientDocumentoAdjunto') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261222234041_RelationClientDocumentoAdjunto', '10.0.16');
+    END IF;
+END $EF$;
+COMMIT;
+

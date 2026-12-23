@@ -18,6 +18,7 @@ namespace TanatosAPI.Endpoints {
 			RouteGroupBuilder group = routes.MapGroup("/DocumentoAdjunto");
 			group.MapObtenerVigentes();
 			group.MapObtenerVigentesPorMovimiento();
+			group.MapObtenerVigentesPorCliente();
 			group.MapGenerarUrlSubidaEndpoint();
 			group.MapConfirmarSubidaEndpoint();
 			group.MapGenerarUrlBajadaEndpoint();
@@ -104,6 +105,41 @@ namespace TanatosAPI.Endpoints {
 			}).RequireAuthorization("Documentos.Read.Self");
 		}
 
+		private static void MapObtenerVigentesPorCliente(this IEndpointRouteBuilder routes) {
+			routes.MapGet("/VigentesPorCliente/{idCliente}", async (long idCliente, IHostEnvironment environment, ClaimsPrincipal user, DocumentoAdjuntoUseCase documentoAdjuntoUseCase) => {
+				Stopwatch stopwatch = Stopwatch.StartNew();
+
+				try {
+					string sub = user.Identity?.Name ?? throw new InvalidOperationException(Constant.CONST_SIN_INFO_USUARIO);
+
+					List<DocumentoAdjunto> documentoAdjuntos = await documentoAdjuntoUseCase.ObtenerVigentesPorCliente(sub, idCliente);
+
+					List<SalDocumentoAdjunto> retorno = [.. documentoAdjuntos.Select(da => new SalDocumentoAdjunto {
+						Id = da.Id,
+						NombreArchivo = da.NombreArchivo,
+						Mime = da.MimeReal ?? da.MimeEsperado,
+						Tamanno = da.TamannoReal ?? da.TamannoEsperado,
+						FechaSubida = da.FechaConfirmacionSubida
+					})];
+
+					LambdaLogger.Log(
+						$"[GET] - [DocumentoAdjunto] - [ObtenerVigentesPorCliente] - [{stopwatch.ElapsedMilliseconds} ms] - [{StatusCodes.Status200OK}] - " +
+						$"Obtención exitosa de los documentos vigentes por cliente - Cant. Registros: {retorno.Count}.");
+					return Results.Ok(retorno);
+				} catch (ErrorValidacion ex) {
+					LambdaLogger.Log(
+						$"[GET] - [DocumentoAdjunto] - [ObtenerVigentesPorCliente] - [{stopwatch.ElapsedMilliseconds} ms] - [{StatusCodes.Status400BadRequest}] - " +
+						$"Ocurrió un error de validación. {ex}");
+					return Results.BadRequest(ex.MensajeGenerico);
+				} catch (Exception ex) {
+					LambdaLogger.Log(
+						$"[GET] - [DocumentoAdjunto] - [ObtenerVigentesPorCliente] - [{stopwatch.ElapsedMilliseconds} ms] - [{StatusCodes.Status500InternalServerError}] - " +
+						$"Ocurrió un error al obtener los documentos vigentes por cliente. {ex}");
+					return Results.Problem($"Ocurrió un error al procesar su solicitud. {(!environment.IsProduction() ? ex : "")}");
+				}
+			}).RequireAuthorization("Documentos.Read.Self");
+		}
+
 		private static void MapGenerarUrlSubidaEndpoint(this IEndpointRouteBuilder routes) {
 			routes.MapPost("/GenerarUrlSubida", async (EntDocumentoAdjuntoGenerarUrlSubida entrada, IHostEnvironment environment, ClaimsPrincipal user, DocumentoAdjuntoUseCase documentoAdjuntoUseCase) => {
 				Stopwatch stopwatch = Stopwatch.StartNew();
@@ -117,7 +153,8 @@ namespace TanatosAPI.Endpoints {
 						entrada.Mime,
 						entrada.Tamanno,
 						idHistorialNormaSuscrita: entrada.IdHistorialNormaSuscrita,
-						idMovimientoFinanciero: entrada.IdMovimientoFinanciero
+						idMovimientoFinanciero: entrada.IdMovimientoFinanciero,
+						idCliente: entrada.IdCliente
 					);
 
                     SalDocumentoAdjuntoGenerarUrlSubida retorno = new() {

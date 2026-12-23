@@ -23,6 +23,9 @@ namespace TanatosAPI.Entities.Models {
 		[Column("id_movimiento_financiero")]
 		public long? IdMovimientoFinanciero { get; set; }
 
+		[Column("id_cliente")]
+		public long? IdCliente { get; set; }
+
 		[Required]
 		[Column("bucket_name")]
 		public required string BucketName { get; set; }
@@ -83,5 +86,9 @@ namespace TanatosAPI.Entities.Models {
 		[JsonIgnore]
 		[ForeignKey(nameof(IdMovimientoFinanciero))]
 		public MovimientoFinanciero? MovimientoFinanciero { get; set; }
+
+		[JsonIgnore]
+		[ForeignKey(nameof(IdCliente))]
+		public Cliente? Cliente { get; set; }
 	}
 }

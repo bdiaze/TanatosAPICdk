@@ -637,6 +637,11 @@ namespace TanatosAPI.Design.Migrations
                         .HasColumnName("fecha_emision_url_prefirmada_put")
                         .HasComment("Fecha en que se emitió la URL prefirmada para método PUT.");
 
+                    b.Property<long?>("IdCliente")
+                        .HasColumnType("bigint")
+                        .HasColumnName("id_cliente")
+                        .HasComment("Identificador del cliente asociado al documento.");
+
                     b.Property<long?>("IdHistorialNormaSuscrita")
                         .HasColumnType("bigint")
                         .HasColumnName("id_historial_norma_suscrita")
@@ -685,6 +690,8 @@ namespace TanatosAPI.Design.Migrations
                         .HasComment("Vigencia del registro.");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IdCliente");
 
                     b.HasIndex("IdHistorialNormaSuscrita");
 
@@ -3096,6 +3103,11 @@ namespace TanatosAPI.Design.Migrations
 
             modelBuilder.Entity("TanatosAPI.Entities.Models.DocumentoAdjunto", b =>
                 {
+                    b.HasOne("TanatosAPI.Entities.Models.Cliente", "Cliente")
+                        .WithMany("DocumentosAdjuntos")
+                        .HasForeignKey("IdCliente")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("TanatosAPI.Entities.Models.HistorialNormaSuscrita", "HistorialNormaSuscrita")
                         .WithMany("DocumentosAdjuntos")
                         .HasForeignKey("IdHistorialNormaSuscrita")
@@ -3111,6 +3123,8 @@ namespace TanatosAPI.Design.Migrations
                         .HasForeignKey("IdNegocio")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Cliente");
 
                     b.Navigation("HistorialNormaSuscrita");
 
@@ -3564,6 +3578,8 @@ namespace TanatosAPI.Design.Migrations
                     b.Navigation("ClientesHijos");
 
                     b.Navigation("Contactos");
+
+                    b.Navigation("DocumentosAdjuntos");
 
                     b.Navigation("Interacciones");
 

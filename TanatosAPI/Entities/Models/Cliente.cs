@@ -80,5 +80,8 @@ namespace TanatosAPI.Entities.Models {
 
 		[JsonIgnore]
 		public List<Interaccion>? InteraccionesRelacionadas { get; set; }
+
+		[JsonIgnore]
+		public List<DocumentoAdjunto>? DocumentosAdjuntos { get; set; }
 	}
 }

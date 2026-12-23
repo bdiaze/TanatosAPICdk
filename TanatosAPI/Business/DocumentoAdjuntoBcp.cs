@@ -35,6 +35,10 @@ namespace TanatosAPI.Business {
 			return documentoAdjunto.IdMovimientoFinanciero == idMovimientoFinanciero;
 		}
 
+		public bool PerteneceCliente(DocumentoAdjunto documentoAdjunto, long idCliente) {
+			return documentoAdjunto.IdCliente == idCliente;
+		}
+
 		public List<DocumentoAdjunto> FiltrarVigentes(List<DocumentoAdjunto> documentos) {
 			return [.. documentos.Where(d => EstaVigente(d))];
 		}
@@ -43,12 +47,13 @@ namespace TanatosAPI.Business {
 			return [.. documentos.Where(FueRecepcionado)];
 		}
 
-		public async Task<DocumentoAdjunto?> Obtener(long idDocumentoAdjunto, bool filtrarVigente = false, bool validarVigencia = false, long? validarIdHistorialNormaSuscrita = null, long? validarIdMovimientoFinanciero = null, NpgsqlTransaction? transaction = null) {
+		public async Task<DocumentoAdjunto?> Obtener(long idDocumentoAdjunto, bool filtrarVigente = false, bool validarVigencia = false, long? validarIdHistorialNormaSuscrita = null, long? validarIdMovimientoFinanciero = null, long? validarIdCliente = null, NpgsqlTransaction? transaction = null) {
             DocumentoAdjunto? item = await documentoAdjuntoDao.ObtenerPorId(idDocumentoAdjunto, transaction);
 			if (validarVigencia && !EstaVigente(item)) throw new ErrorValidacion(TipoErrorValidacion.NoVigente, "El documento adjunto no existe o no está vigente", "El documento adjunto es inválido.");
             if (item != null) {
                 if (validarIdHistorialNormaSuscrita != null && !Pertenece(item, validarIdHistorialNormaSuscrita.Value)) throw new ErrorValidacion(TipoErrorValidacion.NoPertenece, "El documento adjunto no pertenece al vencimiento indicado", "El documento adjunto es inválido.");
 				if (validarIdMovimientoFinanciero != null && !PerteneceMovimiento(item, validarIdMovimientoFinanciero.Value)) throw new ErrorValidacion(TipoErrorValidacion.NoPertenece, "El documento adjunto no pertenece al movimiento indicado", "El documento adjunto es inválido.");
+				if (validarIdCliente != null && !PerteneceCliente(item, validarIdCliente.Value)) throw new ErrorValidacion(TipoErrorValidacion.NoPertenece, "El documento adjunto no pertenece al cliente indicado", "El documento adjunto es inválido.");
 			}
 
 			if (filtrarVigente && !EstaVigente(item)) return null;
@@ -80,7 +85,15 @@ namespace TanatosAPI.Business {
 			return documentos;
 		}
 
-		public async Task<(string preSignedUrl, Dictionary<string, string> fields, DocumentoAdjunto documentoAdjunto)> GenerarUrlSubida(string sub, long idNegocio, string nombreArchivo, string mimeArchivo, long tamannoArchivo, long? idNormaSuscrita = null, long? idHistorialNormaSuscrita = null, long? idCuentaFinanciera = null, long? idMovimientoFinanciero = null) {
+		public async Task<List<DocumentoAdjunto>> ObtenerPorCliente(HashSet<long> idsClientes, bool filtrarVigentes = false, bool filtrarRecepcionados = false, NpgsqlTransaction? transaction = null) {
+			List<DocumentoAdjunto> documentos = await documentoAdjuntoDao.ObtenerPorCliente(idsClientes, transaction);
+			if (filtrarVigentes) documentos = FiltrarVigentes(documentos);
+			if (filtrarRecepcionados) documentos = FiltrarRecepcionados(documentos);
+
+			return documentos;
+		}
+
+		public async Task<(string preSignedUrl, Dictionary<string, string> fields, DocumentoAdjunto documentoAdjunto)> GenerarUrlSubida(string sub, long idNegocio, string nombreArchivo, string mimeArchivo, long tamannoArchivo, long? idNormaSuscrita = null, long? idHistorialNormaSuscrita = null, long? idCuentaFinanciera = null, long? idMovimientoFinanciero = null, long? idCliente = null) {
             nombreArchivo = nombreArchivo.Trim();
             mimeArchivo = mimeArchivo.Trim();
 
@@ -92,9 +105,11 @@ namespace TanatosAPI.Business {
 				bucketKey = $"Sub-{sub}/Negocio-{idNegocio}/NormaSuscrita-{idNormaSuscrita}/HistorialNormaSuscrita-{idHistorialNormaSuscrita}/{Guid.NewGuid()}";
 			} else if (idCuentaFinanciera != null && idMovimientoFinanciero != null) {
 				bucketKey = $"Sub-{sub}/Negocio-{idNegocio}/CuentaFinanciera-{idCuentaFinanciera}/MovimientoFinanciero-{idMovimientoFinanciero}/{Guid.NewGuid()}";
-			} else { 
+			} else if (idCliente != null) {
+				bucketKey = $"Sub-{sub}/Negocio-{idNegocio}/Cliente-{idCliente}/{Guid.NewGuid()}";
+			} else {
 				throw new InvalidOperationException("Se debe incluir el ID del vencimiento o el ID del movimiento.");
-            }
+			}
             
 			(string preSignedUrl, Dictionary<string, string> fields) = await s3Helper.ObtenerPostPreSignedUrl(BUCKET_NAME, bucketKey, mimeArchivo, tamannoArchivo);
 			
@@ -105,6 +120,7 @@ namespace TanatosAPI.Business {
 				IdNegocio = idNegocio,
                 IdHistorialNormaSuscrita = idHistorialNormaSuscrita,
 				IdMovimientoFinanciero = idMovimientoFinanciero,
+				IdCliente = idCliente,
                 BucketName = BUCKET_NAME,
                 BucketKey = bucketKey,
                 NombreArchivo = nombreArchivo,
@@ -168,6 +184,13 @@ namespace TanatosAPI.Business {
 
 		public async Task EliminarPorMovimientoFinanciero(long idMovimientoFinanciero, NpgsqlTransaction? transaction = null) {
 			List<DocumentoAdjunto> documentosAdjuntosEliminar = await ObtenerPorMovimiento([idMovimientoFinanciero], filtrarVigentes: true, transaction: transaction);
+			foreach (DocumentoAdjunto documentoAdjuntoEliminar in documentosAdjuntosEliminar) {
+				await Eliminar(documentoAdjuntoEliminar, transaction);
+			}
+		}
+
+		public async Task EliminarPorCliente(long idCliente, NpgsqlTransaction? transaction = null) {
+			List<DocumentoAdjunto> documentosAdjuntosEliminar = await ObtenerPorCliente([idCliente], filtrarVigentes: true, transaction: transaction);
 			foreach (DocumentoAdjunto documentoAdjuntoEliminar in documentosAdjuntosEliminar) {
 				await Eliminar(documentoAdjuntoEliminar, transaction);
 			}

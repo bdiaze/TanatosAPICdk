@@ -8,5 +8,6 @@ namespace TanatosAPI.Entities.Others.DocumentoAdjunto {
 		public required long Tamanno { get; set; }
 		public long? IdHistorialNormaSuscrita { get; set; }
 		public long? IdMovimientoFinanciero { get; set; }
+		public long? IdCliente { get; set; }
 	}
 }
